@@ -84,8 +84,8 @@
   <p class="opening">Rimer's keyboard has the ZX Spectrum layout, so a Spectrum emulator was the obvious thing to put on it. It runs the original Sinclair ROM and the games from the eighties, at the original speed, with the original keyboard feel.</p>
 
   <figure class="wide">
-    <img src="img/zx_board.png" alt="Drawing of Rimer running Jetpac">
-    <figcaption><b>Jetpac on Rimer.</b> The loading screen, straight after <code>load Jetpac.z80</code>. The Spectrum picture sits in the middle of the LCD with its border around it, the same way it looked on a TV.</figcaption>
+    <img src="img/zx_board.png" alt="Drawing of Rimer running Exolon">
+    <figcaption><b>Exolon on Rimer.</b> The first screen of the game. The Spectrum picture sits in the middle of the LCD with its border around it, the same way it looked on a TV.</figcaption>
   </figure>
 
   <h3 id="ab-what">What is emulated</h3>
@@ -113,7 +113,7 @@
   <p>Everything for the emulator goes into a folder called <code>zx80</code> in the root of the card: the ROM file <code>48.rom</code> and all the snapshots. On the PC that is, for example, <code>E:\zx80</code> on Windows (the drive letter depends on your PC) or <code>/Volumes/&lt;card name&gt;/zx80</code> on a Mac. On Rimer it is <code>/zx80</code>.</p>
   <p>The first time you start the emulator after power on, it loads <code>48.rom</code> from <code>/zx80</code> and changes the current directory to <code>/zx80</code>. From then on, <code>load</code> takes file names as they are, so there is no need to type a path or to <code>cd</code> there first.</p>
 
-  <div class="callout warn"><div>The change to <code>/zx80</code> happens only once, on the first start. If you go to another folder later with <code>sd:cd</code>, the next <code>load</code> looks for the file in <i>that</i> folder. Go back with <code>sd:cd /zx80</code>, or give the full path: <code>load /zx80/Jetpac.z80</code>.</div></div>
+  <div class="callout warn"><div>The change to <code>/zx80</code> happens only once, on the first start. If you go to another folder later with <code>sd:cd</code>, the next <code>load</code> looks for the file in <i>that</i> folder. Go back with <code>sd:cd /zx80</code>, or give the full path: <code>load /zx80/exolon.z80</code>.</div></div>
 
   <p>If <code>48.rom</code> is missing, the emulator doesn't start and says so: <code>File sd:48.rom not found!</code> A card without a <code>zx80</code> folder gives <code>can't cd into /zx80</code>.</p>
 
@@ -121,14 +121,14 @@
   <p>The release repository has a ready-made card in the <a href="https://github.com/RimerSBC/release/tree/main/sd_sample">sd_sample</a> folder: BASIC-D examples in the root and a <code>zx80</code> folder with the ROM and twenty-odd games. Copy the whole content of <code>sd_sample</code> to the root of a FAT formatted card and it is ready to go. The full list is in <a href="#samples">Appendix B</a>.</p>
 
   <div class="gallery">
-    <figure><img src="img/zx/jetpac.png" alt="Jetpac"><figcaption>Jetpac.z80</figcaption></figure>
     <figure><img src="img/zx/pacman.png" alt="Pac-Man"><figcaption>pacman.z80</figcaption></figure>
-    <figure><img src="img/zx/chuckieegg.png" alt="Chuckie Egg"><figcaption>ChuckieEgg.z80</figcaption></figure>
-    <figure><img src="img/zx/bombjack.png" alt="Bomb Jack"><figcaption>BombJack.z80</figcaption></figure>
+    <figure><img src="img/zx/saboteur2.png" alt="Saboteur II"><figcaption>Saboteur_II.z80</figcaption></figure>
+    <figure><img src="img/zx/twiparadise.png" alt="Three Weeks in Paradise"><figcaption>twiparadise.z80</figcaption></figure>
     <figure><img src="img/zx/dstar.png" alt="Death Star Interceptor"><figcaption>dstar.z80</figcaption></figure>
     <figure><img src="img/zx/exolon.png" alt="Exolon"><figcaption>exolon.z80</figcaption></figure>
     <figure><img src="img/zx/brucelee.png" alt="Bruce Lee"><figcaption>brucelee.z80</figcaption></figure>
     <figure><img src="img/zx/ramparts.png" alt="Ramparts"><figcaption>RAMPARTS.Z80</figcaption></figure>
+    <figure><img src="img/zx/nebulus.png" alt="Nebulus"><figcaption>nebulus.z80</figcaption></figure>
   </div>
 
   <h3 id="cd-own">Adding your own games</h3>
@@ -194,9 +194,9 @@ RIMER
 
   <h3 id="gm-load">Loading a snapshot</h3>
 <pre class="term"><span class="p">sys&gt;</span><span class="u">zx:</span>
-<span class="p">zx&gt;</span><span class="u">load Jetpac.z80</span></pre>
+<span class="p">zx&gt;</span><span class="u">load exolon.z80</span></pre>
   <p>The emulator starts by itself if it isn't running yet, so <code>load</code> works straight after power on. The game appears right away. <kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>SPACE</kbd> gets you back to the shell; <code>zx</code> continues the game, <code>load</code> with another name replaces it.</p>
-  <p>Some snapshots were saved at the moment a loader waited for a key - Jetpac is one, it shows its loading screen first. Press a key and the game starts.</p>
+  <p>Some snapshots were saved at the moment a loader waited for a key; they show the loading screen first. Press a key and the game starts.</p>
 
   <h3 id="gm-control">Controls</h3>
   <p>Without a joystick, games are played on the keyboard. Most games ask how you want to control them: choose <b>Keyboard</b>, or <b>Cursor</b> (also called Protek or AGF), which is the keys <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd> for left, down, up, right and <kbd>0</kbd> for fire. <b>Kempston</b>, <b>Sinclair</b> and <b>Interface 2</b> are joysticks and won't respond.</p>
