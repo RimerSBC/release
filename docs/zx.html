@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rimer SBC - ZX Spectrum Emulator</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+
+<nav class="toc" aria-label="Contents">
+  <a class="brand" href="#top"><img src="img/logo.png" alt=""><div><b>Rimer SBC</b><span>ZX Spectrum emulator · firmware V0.80</span></div></a>
+  <ol>
+    <li><a href="#about">A Spectrum in your pocket</a>
+      <ol>
+        <li><a href="#ab-what">What is emulated</a></li>
+        <li><a href="#ab-not">What isn't</a></li>
+      </ol>
+    </li>
+    <li><a href="#card">The SD card</a>
+      <ol>
+        <li><a href="#cd-folder">The /zx80 folder</a></li>
+        <li><a href="#cd-sample">The sample card</a></li>
+        <li><a href="#cd-own">Adding your own games</a></li>
+      </ol>
+    </li>
+    <li><a href="#start">Starting the Spectrum</a>
+      <ol>
+        <li><a href="#st-iface">The zx interface</a></li>
+        <li><a href="#st-exit">Getting out and back in</a></li>
+        <li><a href="#st-keys">The Spectrum keyboard</a></li>
+      </ol>
+    </li>
+    <li><a href="#games">Playing games</a>
+      <ol>
+        <li><a href="#gm-load">Loading a snapshot</a></li>
+        <li><a href="#gm-control">Controls</a></li>
+        <li><a href="#gm-sound">Sound and screen</a></li>
+      </ol>
+    </li>
+    <li><a href="#tape">Loading from tape</a></li>
+    <li><a href="#debug">The Z80 debugger</a>
+      <ol>
+        <li><a href="#db-open">Opening it</a></li>
+        <li><a href="#db-screen">The screen</a></li>
+        <li><a href="#db-keys">Keys</a></li>
+        <li><a href="#db-run">Breakpoints and running</a></li>
+        <li><a href="#db-watch">Waiting for a memory change</a></li>
+      </ol>
+    </li>
+    <li class="appx"><a href="#ref">A · Quick reference</a></li>
+    <li class="appx"><a href="#samples">B · Games on the sample card</a></li>
+  </ol>
+</nav>
+
+<main id="top"><div class="page">
+
+<header class="cover">
+  <span class="kicker">ZX Spectrum emulator</span>
+  <h1>Rimer SBC</h1>
+  <p>Playing, loading and taking apart ZX Spectrum 48 programs on Rimer.</p>
+  <div class="meta">Firmware V0.80 · Spectrum 48K · Z80 at 3.5 MHz</div>
+  <div class="links">
+    <div><span>Manuals</span>
+      <a href="index.html">User manual</a>
+      <a href="hardware.html">Hardware manual</a>
+      <a href="fw_update.html">Firmware update</a></div>
+    <div><span>Drawings (PDF)</span>
+      <a href="files/rimer_schematics.pdf">Schematics</a>
+      <a href="files/rimer_mech_layout.pdf">Mechanical layout</a></div>
+    <div><span>Online</span>
+      <a href="https://github.com/RimerSBC/release/tree/main/sd_sample">Sample SD card</a>
+      <a href="https://github.com/RimerSBC/release/tree/main/images">Firmware images</a>
+      <a href="https://github.com/orgs/RimerSBC/repositories">Source code</a>
+      <a href="https://hackaday.io/project/202450-rimer-sbc">Hackaday</a></div>
+  </div>
+</header>
+
+<!-- ============================================================ 1 ABOUT -->
+<section class="chapter" id="about">
+  <div class="chapter-head"><div class="num">1</div><h2>A Spectrum in your pocket</h2><div class="sub">What the emulator does</div></div>
+
+  <p class="opening">Rimer's keyboard has the ZX Spectrum layout, so a Spectrum emulator was the obvious thing to put on it. It runs the original Sinclair ROM and the games from the eighties, at the original speed, with the original keyboard feel.</p>
+
+  <figure class="wide">
+    <img src="img/zx_board.png" alt="Drawing of Rimer running Jetpac">
+    <figcaption><b>Jetpac on Rimer.</b> The game's start screen. The Spectrum picture sits in the middle of the LCD with its border around it, the same way it looked on a TV.</figcaption>
+  </figure>
+
+  <h3 id="ab-what">What is emulated</h3>
+  <table>
+    <tr><th>Machine</th><td>ZX Spectrum 48K, with the original 48K ROM</td></tr>
+    <tr><th>CPU</th><td>Z80 at 3.5 MHz, 50 Hz interrupt, interrupt modes 1 and 2</td></tr>
+    <tr><th>Screen</th><td>256 x 192 with attributes, BRIGHT and FLASH, centred on the 320 x 240 LCD; the rest is the border, in the border colour</td></tr>
+    <tr><th>Keyboard</th><td>the Spectrum's 40-key matrix, one to one - Rimer's keys are in the same places</td></tr>
+    <tr><th>Sound</th><td>the beeper, on Rimer's speaker</td></tr>
+    <tr><th>Tape</th><td>EAR input and MIC output on the 3.5 mm jack</td></tr>
+    <tr><th>Files</th><td><code>.z80</code> snapshots (versions 1, 2 and 3) and <code>.sna</code> snapshots, 48K only</td></tr>
+  </table>
+
+  <h3 id="ab-not">What isn't</h3>
+  <p>The 128K machines and their AY sound chip aren't there, so 128K-only games won't run, and a <code>.z80</code> saved from a 128K machine won't load properly. There is no joystick interface - Kempston, Sinclair or otherwise - so pick keyboard or cursor control in the game's menu. There is no ZX Printer and no Interface 1 or Microdrive.</p>
+</section>
+
+<!-- ============================================================ 2 CARD -->
+<section class="chapter" id="card">
+  <div class="chapter-head"><div class="num">2</div><h2>The SD card</h2><div class="sub">Where the Spectrum keeps its files</div></div>
+
+  <p class="opening">The emulator needs two things from the SD card: the Spectrum ROM, and something to run. Both live in one folder.</p>
+
+  <h3 id="cd-folder">The /zx80 folder</h3>
+  <p>Everything for the emulator goes into a folder called <code>zx80</code> in the root of the card: the ROM file <code>48.rom</code> and all the snapshots. On the PC that is, for example, <code>E:\zx80</code> on Windows (the drive letter depends on your PC) or <code>/Volumes/&lt;card name&gt;/zx80</code> on a Mac. On Rimer it is <code>/zx80</code>.</p>
+  <p>The first time you start the emulator after power on, it loads <code>48.rom</code> from <code>/zx80</code> and changes the current directory to <code>/zx80</code>. From then on, <code>load</code> takes file names as they are, so there is no need to type a path or to <code>cd</code> there first.</p>
+
+  <div class="callout warn"><div>The change to <code>/zx80</code> happens only once, on the first start. If you go to another folder later with <code>sd:cd</code>, the next <code>load</code> looks for the file in <i>that</i> folder. Go back with <code>sd:cd /zx80</code>, or give the full path: <code>load /zx80/Jetpac.z80</code>.</div></div>
+
+  <p>If <code>48.rom</code> is missing, the emulator doesn't start and says so: <code>File sd:48.rom not found!</code> A card without a <code>zx80</code> folder gives <code>can't cd into /zx80</code>.</p>
+
+  <h3 id="cd-sample">The sample card</h3>
+  <p>The release repository has a ready-made card in the <a href="https://github.com/RimerSBC/release/tree/main/sd_sample">sd_sample</a> folder: BASIC-D examples in the root and a <code>zx80</code> folder with the ROM and twenty-odd games. Copy the whole content of <code>sd_sample</code> to the root of a FAT formatted card and it is ready to go. The full list is in <a href="#samples">Appendix B</a>.</p>
+
+  <div class="gallery">
+    <figure><img src="img/zx/jetpac.png" alt="Jetpac"><figcaption>Jetpac.z80</figcaption></figure>
+    <figure><img src="img/zx/pacman.png" alt="Pac-Man"><figcaption>pacman.z80</figcaption></figure>
+    <figure><img src="img/zx/chuckieegg.png" alt="Chuckie Egg"><figcaption>ChuckieEgg.z80</figcaption></figure>
+    <figure><img src="img/zx/bombjack.png" alt="Bomb Jack"><figcaption>BombJack.z80</figcaption></figure>
+    <figure><img src="img/zx/dstar.png" alt="Death Star Interceptor"><figcaption>dstar.z80</figcaption></figure>
+    <figure><img src="img/zx/exolon.png" alt="Exolon"><figcaption>exolon.z80</figcaption></figure>
+    <figure><img src="img/zx/brucelee.png" alt="Bruce Lee"><figcaption>brucelee.z80</figcaption></figure>
+    <figure><img src="img/zx/ramparts.png" alt="Ramparts"><figcaption>RAMPARTS.Z80</figcaption></figure>
+  </div>
+
+  <h3 id="cd-own">Adding your own games</h3>
+  <p>Spectrum software is archived all over the web, mostly as <code>.tzx</code> and <code>.tap</code> tape images and as <code>.z80</code> and <code>.sna</code> snapshots. Rimer loads the snapshots. A tape image can be turned into a snapshot with any PC emulator (load it, then save a snapshot), or played into the jack - see <a href="#tape">chapter 5</a>.</p>
+  <ul>
+    <li>Copy the file into <code>zx80</code> on the card.</li>
+    <li>The extension must be <code>.z80</code>, <code>.Z80</code>, <code>.sna</code> or <code>.SNA</code> - all lower or all upper case.</li>
+    <li>Make sure it is a 48K snapshot.</li>
+    <li>Short names are easier to type on Rimer. File names are not case sensitive on a FAT card, extensions are checked as written above.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 3 START -->
+<section class="chapter" id="start">
+  <div class="chapter-head"><div class="num">3</div><h2>Starting the Spectrum</h2><div class="sub">The zx interface</div></div>
+
+  <p class="opening">The emulator is one more interface in the Rimer shell, called <code>zx</code>. It has three commands: <code>zx</code> to run the Spectrum, <code>load</code> to run a snapshot, and <code>dbg</code> for the debugger.</p>
+
+  <h3 id="st-iface">The zx interface</h3>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">zx:</span>
+ZX Spectrum emulator
+Use "zx" to run
+<span class="p">zx&gt;</span><span class="u">zx</span></pre>
+  <p><code>zx:</code> switches to the interface, <code>zx</code> starts the Spectrum. On the first start the ROM boots exactly like a real 48K does when you switch it on:</p>
+
+  <figure class="wide">
+    <img src="img/zx_lcd.png" alt="Rimer screen showing the Sinclair copyright message">
+    <figcaption><b>Power on, 1982 style.</b> The grey screen and the copyright line. Now you're talking to Sinclair BASIC.</figcaption>
+  </figure>
+
+  <p>From here it is a Spectrum. Type a BASIC line and run it:</p>
+<pre class="term"><span class="c"># keys: P  then SS+P  RIMER  SS+P  ENTER</span>
+PRINT "RIMER"
+RIMER
+
+0 OK, 0:1</pre>
+
+  <h3 id="st-exit">Getting out and back in</h3>
+  <p>Press <kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>SPACE</kbd> together to leave the emulator and get back to the shell. <kbd>CS</kbd> + <kbd>SPACE</kbd> alone is BREAK on the Spectrum, which is why the exit needs all three keys.</p>
+  <p>Leaving doesn't reset anything. The Spectrum's memory stays as it was, so <code>zx</code> continues exactly where you left - in the middle of a game, a BASIC listing, anything. It stays like that until the board is reset or switched off.</p>
+  <p><code>zx</code> also takes an address to start from. <code>zx 0</code> jumps to the start of the ROM, which is the same as pulling the Spectrum's power plug: a clean machine with the copyright screen.</p>
+<pre class="term"><span class="p">zx&gt;</span><span class="u">zx 0</span></pre>
+
+  <h3 id="st-keys">The Spectrum keyboard</h3>
+  <p>Inside the emulator Rimer's keyboard is wired straight to the Spectrum's keyboard matrix, key for key. <kbd>CAPS SHIFT</kbd> and <kbd class="ss">SYMBOL SHIFT</kbd> are the Spectrum's shift keys and work as they did there. The yellow symbols on Rimer's keycaps are the Spectrum's <kbd class="ss">SYMBOL SHIFT</kbd> symbols, so <code>"</code> is <kbd class="ss">SS</kbd> + <kbd>P</kbd>, as on the original.</p>
+  <p>One thing Rimer's keycaps don't have is the BASIC keywords. The 48K ROM enters a whole keyword with one key at the start of a statement, so it's worth knowing the common ones:</p>
+  <table>
+    <thead><tr><th>Key</th><th>Keyword</th><th>Key</th><th>Keyword</th><th>Key</th><th>Keyword</th></tr></thead>
+    <tr><td><kbd>J</kbd></td><td>LOAD</td><td><kbd>R</kbd></td><td>RUN</td><td><kbd>K</kbd></td><td>LIST</td></tr>
+    <tr><td><kbd>P</kbd></td><td>PRINT</td><td><kbd>G</kbd></td><td>GO TO</td><td><kbd>A</kbd></td><td>NEW</td></tr>
+    <tr><td><kbd>S</kbd></td><td>SAVE</td><td><kbd>L</kbd></td><td>LET</td><td><kbd>V</kbd></td><td>CLS</td></tr>
+    <tr><td><kbd>B</kbd></td><td>BORDER</td><td><kbd>O</kbd></td><td>POKE</td><td><kbd>T</kbd></td><td>RANDOMIZE</td></tr>
+    <tr><td><kbd>F</kbd></td><td>FOR</td><td><kbd>N</kbd></td><td>NEXT</td><td><kbd>C</kbd></td><td>CONTINUE</td></tr>
+  </table>
+  <p>The cursor keys are <kbd>CS</kbd> + <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd>, DELETE is <kbd>CS</kbd> + <kbd>0</kbd> and EDIT is <kbd>CS</kbd> + <kbd>1</kbd>, the same as on the Spectrum. Note that these differ from the Rimer shell, where the arrows are on <kbd class="ss">SS</kbd>.</p>
+</section>
+
+<!-- ============================================================ 4 GAMES -->
+<section class="chapter" id="games">
+  <div class="chapter-head"><div class="num">4</div><h2>Playing games</h2><div class="sub">Snapshots, controls, sound</div></div>
+
+  <p class="opening">A snapshot is a picture of the whole Spectrum - memory, registers, border colour - taken while a program was running. Loading one puts the Spectrum back in that exact state, so the game starts in a second instead of five minutes of tape.</p>
+
+  <h3 id="gm-load">Loading a snapshot</h3>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">zx:</span>
+<span class="p">zx&gt;</span><span class="u">load Jetpac.z80</span></pre>
+  <p>The emulator starts by itself if it isn't running yet, so <code>load</code> works straight after power on. The game appears right away. <kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>SPACE</kbd> gets you back to the shell; <code>zx</code> continues the game, <code>load</code> with another name replaces it.</p>
+  <p>Some snapshots were saved at the moment a loader waited for a key - Jetpac is one, it shows its loading screen first. Press a key and the game starts.</p>
+
+  <h3 id="gm-control">Controls</h3>
+  <p>Without a joystick, games are played on the keyboard. Most games ask how you want to control them: choose <b>Keyboard</b>, or <b>Cursor</b> (also called Protek or AGF), which is the keys <kbd>5</kbd> <kbd>6</kbd> <kbd>7</kbd> <kbd>8</kbd> for left, down, up, right and <kbd>0</kbd> for fire. <b>Kempston</b>, <b>Sinclair</b> and <b>Interface 2</b> are joysticks and won't respond.</p>
+  <p>Many games also let you redefine the keys - worth doing, Rimer's keys are closer together than a Spectrum's rubber ones.</p>
+
+  <h3 id="gm-sound">Sound and screen</h3>
+  <p>The beeper plays on Rimer's speaker. The volume is the system volume, set from the shell:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">set:vol 40</span>
+Volume: 40%</pre>
+  <p>The jack's output carries the Spectrum's MIC signal - what <code>SAVE</code> sends to tape - not the beeper.</p>
+  <p>The Spectrum's 256 x 192 picture is drawn 1:1 in the middle of the 320 x 240 LCD, with 32 pixels of border left and right and 24 at the top and bottom. Border effects - the stripes of a tape loader, colour changes in games - show up in that frame. The LCD follows the Spectrum's 50 Hz frame, like a PAL TV.</p>
+</section>
+
+<!-- ============================================================ 5 TAPE -->
+<section class="chapter" id="tape">
+  <div class="chapter-head"><div class="num">5</div><h2>Loading from tape</h2><div class="sub">LOAD "" through the jack</div></div>
+
+  <p class="opening">The jack's input is connected to the Spectrum's EAR, so programs can be loaded the original way: from a tape recorder, or from a tape image played on a PC or a phone.</p>
+
+  <div class="callout warn"><div>Tape loading should work, but I haven't tested it with the latest firmware. If it doesn't, let me know.</div></div>
+
+  <ol class="steps">
+    <li>Connect the audio source to the jack. The tip is the input, the sleeve is ground. A cable from the PC's or the phone's headphone output does the job.</li>
+    <li>Start the Spectrum with <code>zx</code>.</li>
+    <li>Type <code>LOAD ""</code>: press <kbd>J</kbd>, then <kbd class="ss">SS</kbd> + <kbd>P</kbd> twice, then <kbd>ENTER</kbd>.</li>
+    <li>Play the tape. The border flashes in the loader colours, red and cyan while the ROM looks for the signal, blue and yellow while it loads. You hear the signal on the speaker.</li>
+  </ol>
+  <p>The input is a comparator with its threshold at about 0.5 V, and the jack input takes 0 to 3.0 V. A headphone output swings around 0 V, so only the positive half gets through - that's enough, but turn the volume up fairly high. If the border stays red and cyan, the signal is too weak; if loading starts and fails with <code>R Tape loading error</code>, try a little less volume.</p>
+  <p>To play a <code>.tap</code> or <code>.tzx</code> file into the jack you need a player that turns it into audio. Several PC programs and phone apps do that; many PC emulators can also convert a tape image into a <code>.wav</code> file you can play with anything.</p>
+  <p><code>SAVE</code> works the other way round: the MIC signal comes out of the jack's output (ring) and can be recorded.</p>
+</section>
+
+<!-- ============================================================ 6 DEBUG -->
+<section class="chapter" id="debug">
+  <div class="chapter-head"><div class="num">6</div><h2>The Z80 debugger</h2><div class="sub">Looking inside a running program</div></div>
+
+  <p class="opening">The debugger stops the Spectrum and shows what the Z80 is doing: the code around the program counter, all registers, and a piece of memory. You can step through instructions one by one, set a breakpoint and run to it at full speed, or run until a memory location changes.</p>
+
+  <h3 id="db-open">Opening it</h3>
+<pre class="term"><span class="p">zx&gt;</span><span class="u">load -d exolon.z80</span></pre>
+  <p><code>load -d</code> loads a snapshot and opens it in the debugger instead of running it. The PC is wherever the snapshot was taken.</p>
+<pre class="term"><span class="p">zx&gt;</span><span class="u">dbg</span></pre>
+  <p><code>dbg</code> opens the debugger on the Spectrum as it is - for example, after you left a game with <kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>SPACE</kbd>. It starts the emulator first if needed.</p>
+
+  <h3 id="db-screen">The screen</h3>
+  <figure class="wide">
+    <img src="img/zx_debugger.png" alt="Debugger screen with the code, registers and memory dump areas labelled">
+    <figcaption><b>The debugger.</b> Exolon, straight after <code>load -d exolon.z80</code>, with a mark and a breakpoint set a few lines down.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Code</b>, on the left: the disassembly, starting at the PC. <code>&gt;</code> marks the instruction the Z80 executes next. Numbers are in hex with a <code>$</code>; for 16-bit values and jumps the decimal value or the target address follows after <code>;</code>. Relative jumps show the offset from the instruction's own address.</li>
+    <li><b>The mark</b>: a highlighted line, a cursor for the address you are looking at. Breakpoints are set at the mark.</li>
+    <li><b>The breakpoint</b>: yellow on magenta. There is one breakpoint.</li>
+    <li><b>Registers</b>, on the right: AF, BC, DE, HL, IX, IY, SP, the alternate set, PC, I and the interrupt mode, IFF1 and IFF2, and R. A register that changed since the last step is shown in yellow.</li>
+    <li><b>Flags</b>, at the bottom of the register panel: <code>S Z H P N C</code>, a <code>_</code> for a flag that is clear. A flag that just changed is highlighted.</li>
+    <li><b>Memory dump</b>, at the bottom: 32 bytes in hex and as text. It starts at $1538, where the ROM keeps its copyright message; <kbd>D</kbd> moves it.</li>
+  </ul>
+
+  <h3 id="db-keys">Keys</h3>
+  <p>The debugger uses single keys, no shift. <kbd>H</kbd> shows the list on the screen.</p>
+  <table>
+    <thead><tr><th>Key</th><th>Does</th></tr></thead>
+    <tr><td><kbd>C</kbd></td><td>execute one instruction (step)</td></tr>
+    <tr><td><kbd>R</kbd></td><td>run at full speed to the breakpoint</td></tr>
+    <tr><td><kbd>M</kbd></td><td>put the mark on the PC</td></tr>
+    <tr><td><kbd>G</kbd></td><td>go to an address: show the code there and put the mark on it</td></tr>
+    <tr><td><kbd>6</kbd> <kbd>7</kbd></td><td>move the mark down, up</td></tr>
+    <tr><td><kbd>B</kbd></td><td>set the breakpoint at the mark, or clear it if it is already there</td></tr>
+    <tr><td><kbd>S</kbd></td><td>show the breakpoint</td></tr>
+    <tr><td><kbd>D</kbd></td><td>set the memory dump address</td></tr>
+    <tr><td><kbd>V</kbd></td><td>view the Spectrum screen; any key goes back</td></tr>
+    <tr><td><kbd>P</kbd></td><td>run until the byte at the dump address changes</td></tr>
+    <tr><td><kbd>H</kbd></td><td>help</td></tr>
+    <tr><td><kbd>CS</kbd> + <kbd>SPACE</kbd></td><td>leave the debugger (press any key after it)</td></tr>
+  </table>
+  <p><kbd>G</kbd>, <kbd>D</kbd> and <kbd>P</kbd> ask for an address in the dump area. Type it in hex with <code>0x</code> or in decimal, and press <kbd>ENTER</kbd>.</p>
+
+  <h3 id="db-run">Breakpoints and running</h3>
+  <ol class="steps">
+    <li>Find the instruction you're interested in: <kbd>G</kbd> and its address, or move the mark with <kbd>6</kbd> and <kbd>7</kbd>.</li>
+    <li>Press <kbd>B</kbd>. The line turns magenta.</li>
+    <li>Press <kbd>R</kbd>. The Spectrum runs at full speed, with the keyboard connected to the game, until the Z80 reaches the breakpoint. The debugger comes back with the PC on that line.</li>
+    <li>Step on with <kbd>C</kbd>, or press <kbd>R</kbd> again to run to the same breakpoint next time round.</li>
+  </ol>
+  <p>If the breakpoint is never reached, <kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>SPACE</kbd> stops the run and brings the debugger back wherever the Z80 is. <kbd>R</kbd> without a breakpoint sets one at $11B7, the ROM's NEW routine.</p>
+  <p>The breakpoint and the mark stay when you leave the debugger and come back to it.</p>
+
+  <h3 id="db-watch">Waiting for a memory change</h3>
+  <p><kbd>P</kbd> is for the question "who writes this byte?". Give it an address - a score counter, a lives counter, a screen location - and the Z80 runs, instruction by instruction, until the byte at that address changes. Then the debugger shows the code a few instructions before the change, with the mark on it. This mode is much slower than real time; a key press stops it.</p>
+</section>
+
+<!-- ============================================================ A REF -->
+<section class="chapter" id="ref">
+  <div class="chapter-head"><div class="num appx">A</div><h2>Quick reference</h2><div class="sub">Commands and keys</div></div>
+
+  <div class="ref"><header><code>zx</code><span>ZX Spectrum 48</span></header><table>
+    <tr><td><code>zx [addr]</code></td><td>start the Spectrum, or continue where it was; with an address, start from there (<code>zx 0</code> resets)</td></tr>
+    <tr><td><code>load file</code></td><td>load a <code>.z80</code> or <code>.sna</code> snapshot and run it</td></tr>
+    <tr><td><code>load -d file</code></td><td>load a snapshot and open it in the debugger</td></tr>
+    <tr><td><code>dbg</code></td><td>open the debugger on the current state</td></tr>
+  </table></div>
+
+  <table>
+    <thead><tr><th>Where</th><th>Keys</th><th>Does</th></tr></thead>
+    <tr><td>Emulator</td><td><kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>SPACE</kbd></td><td>back to the shell</td></tr>
+    <tr><td>Emulator</td><td><kbd>CS</kbd> + <kbd>SPACE</kbd></td><td>BREAK, for the Spectrum</td></tr>
+    <tr><td>Emulator</td><td><kbd>CS</kbd> + <kbd>5</kbd>-<kbd>8</kbd>, <kbd>CS</kbd> + <kbd>0</kbd></td><td>cursor keys, DELETE</td></tr>
+    <tr><td>Debugger</td><td><kbd>CS</kbd> + <kbd>SPACE</kbd></td><td>leave the debugger</td></tr>
+    <tr><td>Debugger, running</td><td><kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>SPACE</kbd></td><td>stop and return to the debugger</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ B SAMPLES -->
+<section class="chapter" id="samples">
+  <div class="chapter-head"><div class="num appx">B</div><h2>Games on the sample card</h2><div class="sub">sd_sample/zx80</div></div>
+
+  <table>
+    <thead><tr><th>File</th><th>Game</th></tr></thead>
+    <tr><td><code>48.rom</code></td><td>the Spectrum 48K ROM - needed for everything else</td></tr>
+    <tr><td><code>aliens.z80</code></td><td>Aliens</td></tr>
+    <tr><td><code>batty.z80</code>, <code>battya.z80</code></td><td>Batty</td></tr>
+    <tr><td><code>BombJack.z80</code></td><td>Bomb Jack</td></tr>
+    <tr><td><code>brucelee.z80</code></td><td>Bruce Lee</td></tr>
+    <tr><td><code>ChuckieEgg.z80</code></td><td>Chuckie Egg</td></tr>
+    <tr><td><code>chukie2.z80</code></td><td>Chuckie Egg 2</td></tr>
+    <tr><td><code>dstar.z80</code></td><td>Death Star Interceptor</td></tr>
+    <tr><td><code>eric.z80</code></td><td>Eric and the Floaters</td></tr>
+    <tr><td><code>exolon.z80</code></td><td>Exolon</td></tr>
+    <tr><td><code>Jetpac.z80</code></td><td>Jetpac</td></tr>
+        <tr><td><code>mcarlo.z80</code></td><td>Monte Carlo Casino</td></tr>
+    <tr><td><code>nebulus.z80</code></td><td>Nebulus</td></tr>
+    <tr><td><code>pacman.z80</code></td><td>Pac-Man</td></tr>
+    <tr><td><code>POPCORN.Z80</code></td><td>Popcorn</td></tr>
+    <tr><td><code>RAMPARTS.Z80</code></td><td>Ramparts</td></tr>
+    <tr><td><code>riverraid.z80</code></td><td>River Raid</td></tr>
+    <tr><td><code>saboteur2.z80</code>, <code>Saboteur_II.z80</code>, <code>SABOT2PL.Z80</code></td><td>Saboteur II (<code>SABOT2PL</code> is the Polish version)</td></tr>
+    <tr><td><code>twiparadise.z80</code></td><td>Three Weeks in Paradise</td></tr>
+  </table>
+
+  <footer>
+    &copy; 2025 Sergey Sanders, Sesa Design Inc. · Licensed under <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+  </footer>
+</section>
+
+</div></main>
+
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function update() {
+    var y = window.scrollY + 120, cur = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+  }
+  addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>
