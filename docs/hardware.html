@@ -327,7 +327,7 @@
   <h3 id="mc-reset">Reset, POWER and SWD</h3>
   <ul>
     <li><b>Reset</b> - R1 (10k) and C1 (1 µF) make a power-on reset delay. S1, the <b>RESET</b> button, discharges C1; R2 (220 Ω) between the capacitor and the RESET pin limits the current when the debugger or the button pulls reset low.</li>
-    <li><b>POWER</b> - S42 pulls PB30 low, with R35 (10k) as the pull-up. The button is new in V1.0 and reserved for a power on/off function that the firmware doesn't implement yet. PB30 is also SWO, the debug trace output; the two don't get in each other's way, because SWO is only used while debugging and the pull-up keeps the line idle high.</li>
+    <li><b>POWER</b> - S42 pulls PB30 low, with R35 (10k) as the pull-up. The button is new in V1.0. The firmware reads it with the keyboard scan: held for a second at the shell prompt, it turns the board off, the same as <code>sys:off</code>. It can't turn the board on - the MCU sleeps in OFF mode, and only RESET wakes it. PB30 is also SWO, the debug trace output; the two don't get in each other's way, because SWO is only used while debugging and the pull-up keeps the line idle high.</li>
     <li><b>SWD</b> - J1 is the standard 10-pin 1.27 mm Cortex debug connector: SWDIO, SWCLK, SWO and RESET. D20 (PUSB3FS4Z) protects the lines; a debug cable is exactly the kind of thing that gets plugged in with static on it.</li>
   </ul>
 
