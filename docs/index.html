@@ -28,7 +28,7 @@
 
 <!-- ================================================================ CONTENTS -->
 <nav class="toc" aria-label="Contents">
-  <a class="brand" href="#top"><img src="img/logo.png" alt=""><div><b>Rimer SBC</b><span>User manual · firmware V0.64</span></div></a>
+  <a class="brand" href="#top"><img src="img/logo.png" alt=""><div><b>Rimer SBC</b><span>User manual · firmware V0.80</span></div></a>
   <ol>
     <li><a href="#meet">Meet Rimer</a></li>
     <li><a href="#inside">Inside the board</a>
@@ -102,7 +102,7 @@
   <span class="kicker">User manual</span>
   <h1>Rimer SBC</h1>
   <p>A pocket computer with a real keyboard, a fast colour screen and open ports. Built to write code on, measure things with, and play a game of Jetpac in between.</p>
-  <div class="meta">Board V1.0 Rev A · firmware V0.64 · rshell 0.72</div>
+  <div class="meta">Board V1.0 Rev A · firmware V0.80 · rshell 0.72</div>
 </header>
 
 <!-- ================================================================ 1 MEET -->
@@ -335,7 +335,7 @@
   <h3 id="first">First power on</h3>
   <p>Plug in the USB cable. The Rimer logo appears for a moment, then the shell starts and prints what it found:</p>
 <pre class="term">Rimer shell v0.72
--- Rimer App V0.64
+-- Rimer App V0.80
 -- 101234 bytes free
 Init: *********** [11]
 <span class="p">sys&gt;</span><span class="u">_</span></pre>
@@ -344,7 +344,7 @@ Init: *********** [11]
   <p>Try a few commands. Type them and press <kbd>ENTER</kbd>:</p>
 <pre class="term"><span class="p">sys&gt;</span><span class="u">ver</span>
 Rimer shell v0.72
--- Rimer App V0.64
+-- Rimer App V0.80
 <span class="p">sys&gt;</span><span class="u">aio:</span>
 <span class="p">aio&gt;</span><span class="u">vbat</span>
 3.912
@@ -773,6 +773,7 @@ Use "zx" to run
   <div class="chapter-head"><div class="num">9</div><h2>Firmware</h2><div class="sub">Updating, recovering, building your own</div></div>
 
   <p class="opening">Rimer has a USB bootloader. Updating means copying one file to a drive, the same way you'd copy a photo to a USB stick. No programmer, no software to install.</p>
+  <p>This is the short version. The <a href="fw_update.html">firmware update guide</a> has it step by step with pictures, what to do when it goes wrong, and how to make your own image.</p>
 
   <h3 id="update">Updating</h3>
   <figure>
@@ -839,7 +840,7 @@ Hello, world!</pre>
 
 <!-- ================================================================ A REFERENCE -->
 <section class="chapter" id="ref">
-  <div class="chapter-head"><div class="num appx">A</div><h2>Command reference</h2><div class="sub">Every command in firmware V0.64</div></div>
+  <div class="chapter-head"><div class="num appx">A</div><h2>Command reference</h2><div class="sub">Every command in firmware V0.80. Later versions may add or change some</div></div>
   <p>Square brackets are optional parameters. Numbers can be decimal or hex (<code>0x1F</code>).</p>
 
   <div class="ref"><header><code>/</code><span>built-in, always available</span></header><table>
@@ -964,6 +965,7 @@ Hello, world!</pre>
   <h3>More</h3>
   <ul>
     <li><a href="hardware.html">Hardware manual</a> - every block of the schematics explained</li>
+    <li><a href="fw_update.html">Firmware update</a> - the UF2 bootloader, step by step</li>
     <li><a href="https://hackaday.io/project/202450-rimer-sbc">Rimer SBC on Hackaday</a></li>
     <li><a href="https://github.com/orgs/RimerSBC/repositories">Source code</a></li>
     <li><a href="https://github.com/RimerSBC/release">Release files</a> - firmware images, sample SD card, uf2conv</li>

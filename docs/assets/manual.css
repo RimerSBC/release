@@ -61,6 +61,9 @@ main { margin-left: var(--nav-w); padding: 0 4rem 6rem; }
 .cover h1 { font: 700 3.2rem/1.05 var(--sans); letter-spacing: -.02em; margin: .6rem 0 .8rem; }
 .cover p { font-size: 1.2rem; color: var(--soft); margin: 0; max-width: 34rem; }
 .cover .meta { margin-top: 1.6rem; font: .85rem var(--sans); color: var(--faint); }
+.cover .links { margin-top: 1.2rem; display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; font: .9rem/1.9 var(--sans); }
+.cover .links div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .9rem; }
+.cover .links span { font: 700 .7rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); border-left: 3px solid var(--yellow); padding-left: .45rem; }
 
 /* ---------- chapters ---------- */
 section.chapter { padding-top: 3.5rem; }

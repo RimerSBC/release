@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rimer SBC - Firmware Update</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+
+<nav class="toc" aria-label="Contents">
+  <a class="brand" href="#top"><img src="img/logo.png" alt=""><div><b>Rimer SBC</b><span>Firmware update · UF2 bootloader v3.16.0</span></div></a>
+  <ol>
+    <li><a href="#before">Before you start</a></li>
+    <li><a href="#boot">Start the bootloader</a>
+      <ol>
+        <li><a href="#bt-reset">Reset twice</a></li>
+        <li><a href="#bt-drive">The RIMERBOOT drive</a></li>
+      </ol>
+    </li>
+    <li><a href="#copy">Copy the image</a>
+      <ol>
+        <li><a href="#cp-steps">Step by step</a></li>
+        <li><a href="#cp-win">Windows</a></li>
+        <li><a href="#cp-mac">macOS</a></li>
+        <li><a href="#cp-linux">Linux</a></li>
+        <li><a href="#cp-cli">From the command line</a></li>
+        <li><a href="#cp-check">Check the version</a></li>
+        <li><a href="#cp-backup">Keeping the old version</a></li>
+      </ol>
+    </li>
+    <li><a href="#trouble">When it doesn't work</a></li>
+    <li><a href="#swd">Blank board, broken bootloader</a></li>
+    <li><a href="#own">Your own image</a>
+      <ol>
+        <li><a href="#own-link">Link it at 0x4000</a></li>
+        <li><a href="#own-conv">uf2conv</a></li>
+      </ol>
+    </li>
+    <li class="appx"><a href="#files">A · Files on RIMERBOOT</a></li>
+  </ol>
+</nav>
+
+<main id="top"><div class="page">
+
+<header class="cover">
+  <span class="kicker">Firmware update</span>
+  <h1>Rimer SBC</h1>
+  <p>How to put new firmware on the board: one USB cable, two presses of RESET, one file to copy.</p>
+  <div class="meta">Firmware images: <a href="https://github.com/RimerSBC/release/tree/main/images">rimer_vX.XX.uf2</a> · see also the <a href="index.html">user manual</a> and the <a href="hardware.html">hardware manual</a></div>
+</header>
+
+<!-- ============================================================ 1 BEFORE -->
+<section class="chapter" id="before">
+  <div class="chapter-head"><div class="num">1</div><h2>Before you start</h2><div class="sub">What you need</div></div>
+
+  <p class="opening">Rimer keeps a small UF2 bootloader in the first 16 KB of flash. It never gets overwritten by an update, so a failed copy can always be repeated. You don't need a programmer or any software on the PC - Windows, macOS and Linux all see the board as a USB drive.</p>
+
+  <p>You need:</p>
+  <ul>
+    <li>a USB-C <b>data</b> cable. Many cheap cables are charge-only; they power the board but the PC never sees it;</li>
+    <li>the firmware image, <code>rimer_vX.XX.uf2</code>. The latest one is in the <a href="https://github.com/RimerSBC/release/tree/main/images">images</a> folder of the release repository. Open the file there and press the download button - don't save the web page;</li>
+    <li>nothing else. The battery can stay in, USB powers the board anyway.</li>
+  </ul>
+
+  <p>Your settings and the files in the EEPROM are not touched by an update. The SD card isn't either.</p>
+</section>
+
+<!-- ============================================================ 2 BOOTLOADER -->
+<section class="chapter" id="boot">
+  <div class="chapter-head"><div class="num">2</div><h2>Start the bootloader</h2><div class="sub">Reset twice, quickly</div></div>
+
+  <figure class="wide">
+    <img src="img/fw_board.png" alt="Rimer with a USB-C cable plugged in and the RESET button marked">
+    <figcaption><b>Getting into the bootloader.</b> Plug the cable into the PC first, then press RESET twice. RESET is the lower of the two buttons on the left edge.</figcaption>
+  </figure>
+
+  <h3 id="bt-reset">Reset twice</h3>
+  <p>After a single reset the bootloader hands over to the firmware straight away, so you don't notice it is there. A second press while it is still waiting - within half a second of the first - tells it to stay.</p>
+  <ol class="steps">
+    <li>Connect Rimer to the PC with the data cable.</li>
+    <li>Press RESET, release, and press it again. Don't hold it; two short clicks, about as fast as a double-click on a mouse.</li>
+    <li>The screen goes black and, once the PC has recognised the board, shows the bootloader screen.</li>
+  </ol>
+
+  <figure>
+    <img src="img/fw_lcd.png" alt="Rimer display showing the bootloader screen: logo, RIMER SBC, RC1, UF2 bootloader, v3.16.0">
+    <figcaption><b>The bootloader screen.</b> The logo, the board name and the bootloader version. If you see the shell prompt instead, the second press was too late - try again.</figcaption>
+  </figure>
+
+  <div class="callout tip"><div>The bootloader screen is drawn only after the PC has enumerated the board. A black screen that stays black means the PC hasn't seen it: see <a href="#trouble">chapter 4</a>.</div></div>
+
+  <h3 id="bt-drive">The RIMERBOOT drive</h3>
+  <p>At the same time a drive named <code>RIMERBOOT</code> appears on the PC. It looks like a small USB stick with three files on it:</p>
+  <table>
+    <thead><tr><th>File</th><th>What it is</th></tr></thead>
+    <tr><td><code>CURRENT.UF2</code></td><td>the firmware that is in the flash right now</td></tr>
+    <tr><td><code>INDEX.HTM</code></td><td>a web page placeholder, nothing in it yet</td></tr>
+    <tr><td><code>INFO_UF2.TXT</code></td><td>bootloader version, model and board ID</td></tr>
+  </table>
+  <p>The drive isn't a real disk. The bootloader makes it up on the fly, and it doesn't store anything you copy to it except a <code>.uf2</code> file, which goes into the flash.</p>
+</section>
+
+<!-- ============================================================ 3 COPY -->
+<section class="chapter" id="copy">
+  <div class="chapter-head"><div class="num">3</div><h2>Copy the image</h2><div class="sub">Drag, drop, wait</div></div>
+
+  <p class="opening">Copying the <code>.uf2</code> file to <code>RIMERBOOT</code> is the whole update. The bootloader writes each block to the flash as it arrives, and when the last one is in, it restarts the board with the new firmware.</p>
+
+  <h3 id="cp-steps">Step by step</h3>
+  <ol class="steps">
+    <li>Start the bootloader, as in chapter 2.</li>
+    <li>Find <code>RIMERBOOT</code> on the PC - see below for Windows, macOS and Linux.</li>
+    <li>Copy the latest <code>rimer_vX.XX.uf2</code> onto it.</li>
+    <li>Wait a few seconds. The drive disappears by itself and Rimer starts with the new firmware. Don't eject it yourself before that.</li>
+  </ol>
+
+  <h3 id="cp-win">Windows</h3>
+  <p><code>RIMERBOOT</code> shows up like any USB stick. Windows may pop up a notice about a new drive, and the first time it can take a few seconds to set up the device.</p>
+  <figure class="wide">
+    <img src="img/fm_windows.png" alt="File Explorer: dragging rimer_v0.80.uf2 from Downloads onto RIMERBOOT under This PC">
+    <figcaption><b>Windows.</b> <code>RIMERBOOT</code> under <i>This PC</i>, with a drive letter. The letter may be different on your PC.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Open <b>File Explorer</b> (<kbd>Win</kbd> + <kbd>E</kbd>) and click <b>This PC</b> in the left panel. <code>RIMERBOOT</code> is listed under <i>Devices and drives</i> with a drive letter, for example <code>RIMERBOOT (E:)</code>. It is also in the left panel, near the bottom.</li>
+    <li>Open a second Explorer window on your <b>Downloads</b> folder, or wherever you saved the <code>.uf2</code> file.</li>
+    <li>Drag the file onto <code>RIMERBOOT</code>. Or right-click the file, <b>Copy</b>, then right-click inside <code>RIMERBOOT</code>, <b>Paste</b>.</li>
+  </ol>
+  <p>If Windows offers to <i>scan and fix</i> the drive, close the message. There is nothing to fix; the drive is made up by the bootloader and Windows doesn't like that.</p>
+
+  <h3 id="cp-mac">macOS</h3>
+  <p><code>RIMERBOOT</code> appears as an external disk. Depending on your Finder settings, an icon shows up on the desktop as well.</p>
+  <figure class="wide">
+    <img src="img/fm_macos.png" alt="Finder: dragging rimer_v0.80.uf2 from Downloads onto RIMERBOOT in the sidebar">
+    <figcaption><b>macOS.</b> <code>RIMERBOOT</code> in the Finder sidebar under <i>Locations</i>, and on the desktop.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Open a <b>Finder</b> window. <code>RIMERBOOT</code> is in the sidebar under <i>Locations</i>. If it's not there, turn on <b>External disks</b> in Finder &gt; Settings &gt; Sidebar, or go to it with <kbd>&#8984;</kbd> + <kbd>&#8679;</kbd> + <kbd>C</kbd> (Computer).</li>
+    <li>Find the <code>.uf2</code> file, usually in <b>Downloads</b>.</li>
+    <li>Drag the file onto <code>RIMERBOOT</code> in the sidebar, or onto its desktop icon. Or <kbd>&#8984;</kbd> + <kbd>C</kbd> on the file, open <code>RIMERBOOT</code>, <kbd>&#8984;</kbd> + <kbd>V</kbd>.</li>
+  </ol>
+  <p>When the board restarts macOS shows <i>Disk Not Ejected Properly</i>. Close it - see the note below.</p>
+
+  <h3 id="cp-linux">Linux</h3>
+  <p>Most desktops mount <code>RIMERBOOT</code> automatically and show it in the file manager's side panel (Files, Dolphin, Thunar and so on). Drag the file onto it, the same way as above. Where it's mounted depends on the distribution, usually <code>/media/$USER/RIMERBOOT</code> or <code>/run/media/$USER/RIMERBOOT</code>.</p>
+
+  <h3 id="cp-cli">From the command line</h3>
+<pre class="term"><span class="c"># macOS</span>
+<span class="u">cp -X ~/Downloads/rimer_vX.XX.uf2 /Volumes/RIMERBOOT/</span>
+<span class="c"># Linux</span>
+<span class="u">cp rimer_vX.XX.uf2 /media/$USER/RIMERBOOT/</span>
+<span class="c"># Windows, use the drive letter Explorer shows</span>
+<span class="u">copy %USERPROFILE%\Downloads\rimer_vX.XX.uf2 E:\</span></pre>
+  <p><code>-X</code> on macOS stops <code>cp</code> from writing extra metadata files next to the image, which the bootloader doesn't need.</p>
+
+  <div class="callout warn"><div>macOS often complains that the disk <i>was not ejected properly</i>, and Windows may show a copy error at the very end. Both are harmless: the board restarted before the PC finished talking to the drive. If the new version runs, the update worked.</div></div>
+
+  <h3 id="cp-check">Check the version</h3>
+  <p>When the shell comes up, type <code>ver</code>. It prints the shell version and the firmware version:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">ver</span>
+Rimer shell v0.72
+-- Rimer App V0.80</pre>
+  <p>The numbers above are from firmware V0.80; yours will be whatever version you just copied.</p>
+
+  <h3 id="cp-backup">Keeping the old version</h3>
+  <p>Before you copy a new image, copy <code>CURRENT.UF2</code> from <code>RIMERBOOT</code> to the PC. It is the firmware you have now, in the same format. If you don't like the new version, copy that file back. Older releases are also kept in the <a href="https://github.com/RimerSBC/release/tree/main/images">images</a> folder.</p>
+</section>
+
+<!-- ============================================================ 4 TROUBLE -->
+<section class="chapter" id="trouble">
+  <div class="chapter-head"><div class="num">4</div><h2>When it doesn't work</h2><div class="sub">Symptoms and what to do</div></div>
+
+  <p class="opening">Nothing you copy to <code>RIMERBOOT</code> can damage the bootloader, so almost every problem is solved by starting it again and repeating the copy.</p>
+
+  <table>
+    <thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead>
+    <tr><td>The shell prompt comes back after the double press</td><td>the second press came too late</td><td>press faster, two short clicks</td></tr>
+    <tr><td>Black screen, no drive on the PC</td><td>the PC doesn't see the board: charge-only cable, bad hub or port</td><td>use another cable, plug straight into the PC</td></tr>
+    <tr><td>Drive appears but the copy fails halfway</td><td>cable or port dropped the connection</td><td>start the bootloader again and copy again</td></tr>
+    <tr><td>The board restarts into the bootloader by itself</td><td>no valid firmware in the flash - the copy was interrupted</td><td>copy the image again</td></tr>
+    <tr><td>Copy finishes, nothing happens, drive stays</td><td>the file isn't a Rimer UF2 image (a saved web page, a <code>.bin</code>, an image for another board)</td><td>download the file again from <a href="https://github.com/RimerSBC/release/tree/main/images">images</a></td></tr>
+    <tr><td>The new firmware starts but hangs</td><td>a bad build, or settings the new version doesn't like</td><td>go back to the <a href="#cp-backup">old version</a> and tell me about it</td></tr>
+  </table>
+
+  <p>If none of this helps and the board shows nothing at all after a double press with a good cable, the bootloader itself may be gone. That needs an SWD programmer - next chapter.</p>
+</section>
+
+<!-- ============================================================ 5 SWD -->
+<section class="chapter" id="swd">
+  <div class="chapter-head"><div class="num">5</div><h2>Blank board, broken bootloader</h2><div class="sub">Programming over SWD</div></div>
+
+  <p class="opening">A new board has an empty MCU and needs the bootloader put in once. After that, everything goes over USB. The same procedure fixes a board whose bootloader got erased, for example by a debug session that wrote over the first 16 KB.</p>
+
+  <p>You need an SWD programmer on connector J1 (I use a J-Link; any probe that knows the ATSAMD51J20A will do) and <a href="https://github.com/RimerSBC/release/blob/main/uf2.hex">uf2.hex</a> from the release repository.</p>
+  <ol class="steps">
+    <li>Fit the LCD and connect USB to the PC, so the board has power and you can see the result.</li>
+    <li>Connect the programmer to J1. The pinout is on the <a href="files/rimer_schematics.pdf">MCU sheet</a> of the schematics.</li>
+    <li>Program <code>uf2.hex</code>. It goes to address 0 and takes the first 16 KB.</li>
+    <li>Reset. With no firmware behind it, the bootloader stays on: the bootloader screen appears and <code>RIMERBOOT</code> shows up on the PC.</li>
+    <li>Copy the latest <code>rimer_vX.XX.uf2</code> to it, as in chapter 3.</li>
+  </ol>
+<pre class="term"><span class="c"># with a J-Link, from the J-Link Commander</span>
+<span class="u">jlink -device ATSAME53J19 -if SWD -speed 5000 -autoconnect 1</span>
+<span class="p">J-Link&gt;</span><span class="u">loadfile uf2.hex</span>
+<span class="p">J-Link&gt;</span><span class="u">r</span>
+<span class="p">J-Link&gt;</span><span class="u">g</span>
+<span class="p">J-Link&gt;</span><span class="u">q</span></pre>
+</section>
+
+<!-- ============================================================ 6 OWN -->
+<section class="chapter" id="own">
+  <div class="chapter-head"><div class="num">6</div><h2>Your own image</h2><div class="sub">From .bin to .uf2</div></div>
+
+  <p class="opening">A UF2 file is just the binary cut into 256-byte pieces, each packed into a 512-byte block with its flash address written on it. That is what lets the bootloader take the blocks in any order and lets the PC treat the whole thing as an ordinary file copy.</p>
+
+  <h3 id="own-link">Link it at 0x4000</h3>
+  <p>The bootloader lives in the first 16 KB, so the firmware has to start right after it, at <code>0x4000</code>. ucosR comes with a linker script for that, <code>ucosR_1M_256k_uf2.ld</code>. Build with it and the vector table lands where the bootloader expects it. The bootloader ignores any block below <code>0x4000</code>, so an image linked at 0 won't go in, and if you load it with a debugger it will overwrite the bootloader.</p>
+
+  <h3 id="own-conv">uf2conv</h3>
+  <p><code>uf2conv</code> turns the binary into a UF2 file. It's in the <a href="https://github.com/RimerSBC/release/tree/main/uf2conv">uf2conv</a> folder of the release repository: the source, a Makefile for each system and ready-made binaries - <code>uf2conv.linux</code>, <code>uf2conv.macos</code> and <code>uf2conv.exe</code>.</p>
+<pre class="term"><span class="u">uf2conv rimer.bin rimer.uf2</span>
+Wrote 614 blocks to rimer.uf2</pre>
+  <p>Without the second name the output is <code>flash.uf2</code>. The start address is fixed at <code>0x4000</code>, so there is nothing else to set. The Rimer project already runs this step after every build, so <code>rimer.uf2</code> is ready to copy when the build is done.</p>
+
+  <div class="callout tip"><div>On macOS a downloaded binary is blocked by Gatekeeper. Either build it yourself with <code>make -f Makefile.macos</code>, or clear the quarantine flag and make it executable: <code>xattr -cr uf2conv.macos; chmod +x uf2conv.macos</code>.</div></div>
+</section>
+
+<!-- ============================================================ A FILES -->
+<section class="chapter" id="files">
+  <div class="chapter-head"><div class="num appx">A</div><h2>Files on RIMERBOOT</h2><div class="sub">What the bootloader shows the PC</div></div>
+
+  <table>
+    <tr><th>Volume label</th><td><code>RIMERBOOT</code></td></tr>
+    <tr><th>Bootloader</th><td>UF2, v3.16.0, based on the Microsoft / Adafruit UF2 bootloader</td></tr>
+    <tr><th>Board ID</th><td><code>Rimer_SBC_RC1</code></td></tr>
+    <tr><th>Bootloader size</th><td>16 KB, <code>0x0000</code>-<code>0x3FFF</code></td></tr>
+    <tr><th>Firmware start</th><td><code>0x4000</code></td></tr>
+    <tr><th>Entering</th><td>RESET twice within 0.5 s, or no valid firmware in the flash</td></tr>
+    <tr><th>CURRENT.UF2</th><td>read-only copy of the flash, for backup</td></tr>
+    <tr><th>INFO_UF2.TXT</th><td>bootloader version, model, board ID</td></tr>
+  </table>
+
+  <footer>
+    &copy; 2025 Sergey Sanders, Sesa Design Inc. · Licensed under <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+  </footer>
+</section>
+
+</div></main>
+
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function update() {
+    var y = window.scrollY + 120, cur = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+  }
+  addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>
