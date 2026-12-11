@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rimer SBC - BASIC-D Manual</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+
+<nav class="toc" aria-label="Contents">
+  <a class="brand" href="#top"><img src="img/logo.png" alt=""><div><b>Rimer SBC</b><span>BASIC-D manual · version 0.50</span></div></a>
+  <ol>
+    <li><a href="#meet">Meet BASIC-D</a>
+      <ol>
+        <li><a href="#mt-start">Starting it</a></li>
+        <li><a href="#mt-first">A first program</a></li>
+        <li><a href="#mt-iface">The bas interface</a></li>
+      </ol>
+    </li>
+    <li><a href="#editor">The editor</a>
+      <ol>
+        <li><a href="#ed-modes">Direct mode and program lines</a></li>
+        <li><a href="#ed-edit">Changing a program</a></li>
+        <li><a href="#ed-keys">Keys</a></li>
+      </ol>
+    </li>
+    <li><a href="#progs">Programs and files</a>
+      <ol>
+        <li><a href="#pr-run">Running and stopping</a></li>
+        <li><a href="#pr-list">Listing</a></li>
+        <li><a href="#pr-files">Saving and loading</a></li>
+        <li><a href="#pr-clear">new and clear</a></li>
+      </ol>
+    </li>
+    <li><a href="#vars">Numbers, strings, variables</a>
+      <ol>
+        <li><a href="#va-names">Names and types</a></li>
+        <li><a href="#va-lit">Writing numbers</a></li>
+        <li><a href="#va-int">Whole numbers and floats</a></li>
+        <li><a href="#va-conv">Converting</a></li>
+      </ol>
+    </li>
+    <li><a href="#expr">Expressions</a>
+      <ol>
+        <li><a href="#ex-ops">Operators</a></li>
+        <li><a href="#ex-prec">Precedence</a></li>
+        <li><a href="#ex-str">Strings</a></li>
+      </ol>
+    </li>
+    <li><a href="#arrays">Arrays</a></li>
+    <li><a href="#flow">Program flow</a>
+      <ol>
+        <li><a href="#fl-if">if ... then</a></li>
+        <li><a href="#fl-goto">goto and gosub</a></li>
+        <li><a href="#fl-for">for ... next</a></li>
+        <li><a href="#fl-rem">Remarks</a></li>
+      </ol>
+    </li>
+    <li><a href="#text">Text and keyboard</a>
+      <ol>
+        <li><a href="#tx-print">print</a></li>
+        <li><a href="#tx-at">Position and colour</a></li>
+        <li><a href="#tx-input">input</a></li>
+        <li><a href="#tx-keys">inkey, pause, sleep</a></li>
+      </ol>
+    </li>
+    <li><a href="#graphics">Graphics</a>
+      <ol>
+        <li><a href="#gr-screen">The screen</a></li>
+        <li><a href="#gr-shapes">Points, lines, shapes</a></li>
+        <li><a href="#gr-bar">Bars</a></li>
+        <li><a href="#gr-colour">Colours</a></li>
+      </ol>
+    </li>
+    <li><a href="#def">Your own functions</a></li>
+    <li><a href="#hw">Talking to the hardware</a>
+      <ol>
+        <li><a href="#hw-sys">sys</a></li>
+        <li><a href="#hw-peek">peek and poke</a></li>
+      </ol>
+    </li>
+    <li><a href="#big">A bigger example</a></li>
+    <li class="appx"><a href="#ref">A · Keyword reference</a></li>
+    <li class="appx"><a href="#errors">B · Error messages</a></li>
+    <li class="appx"><a href="#limits">C · Limits</a></li>
+    <li class="appx"><a href="#samples">D · Sample programs</a></li>
+  </ol>
+</nav>
+
+<main id="top"><div class="page">
+
+<header class="cover">
+  <span class="kicker">BASIC-D</span>
+  <h1>Rimer SBC</h1>
+  <p>The built-in BASIC: a small language for poking at hardware, drawing on the screen and writing quick programs without a PC.</p>
+  <div class="meta">BASIC-D 0.50 · firmware V0.80</div>
+  <div class="links">
+    <div><span>Manuals</span>
+      <a href="index.html">User manual</a>
+      <a href="hardware.html">Hardware manual</a>
+      <a href="fw_update.html">Firmware update</a>
+      <a href="zx.html">ZX Spectrum emulator</a></div>
+    <div><span>Drawings (PDF)</span>
+      <a href="files/rimer_schematics.pdf">Schematics</a>
+      <a href="files/rimer_mech_layout.pdf">Mechanical layout</a></div>
+    <div><span>Online</span>
+      <a href="https://github.com/RimerSBC/release/tree/main/sd_sample">Sample SD card</a>
+      <a href="https://github.com/orgs/RimerSBC/repositories">Source code</a>
+      <a href="https://github.com/RimerSBC/release">Release files</a>
+      <a href="https://hackaday.io/project/202450-rimer-sbc">Hackaday</a></div>
+  </div>
+</header>
+
+<!-- ============================================================ 1 MEET -->
+<section class="chapter" id="meet">
+  <div class="chapter-head"><div class="num">1</div><h2>Meet BASIC-D</h2><div class="sub">What it is and how to start it</div></div>
+
+  <p class="opening">BASIC-D is my own BASIC. It looks like the BASIC of the eighties - line numbers, <code>goto</code>, <code>print</code> - but it knows about Rimer: it draws on the colour screen, reads the keyboard directly, and talks to the hardware through the shell. It's there for the moments when you want to try something in five lines, not set up a toolchain.</p>
+
+  <figure class="wide">
+    <img src="img/bas_board.png" alt="Drawing of Rimer showing BASIC-D graphics">
+    <figcaption><b>BASIC-D on Rimer.</b> The shapes demo from chapter 9: rectangles, circles, lines and bars, drawn by a ten-line program.</figcaption>
+  </figure>
+
+  <h3 id="mt-start">Starting it</h3>
+  <p>BASIC-D is the <code>bas</code> interface of the shell. Its <code>bas</code> command opens the interpreter's own prompt, where you type programs and commands:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">bas:</span>
+Basic D
+ Version 0.2b
+Use "bas" for the interpreter
+<span class="p">bas&gt;</span><span class="u">bas</span></pre>
+  <p>The screen clears and shows the version and the free memory. There is no prompt character; the cursor waits on an empty line. Type <code>exit</code> to go back to the shell. The program in memory stays there until you clear it or switch the board off.</p>
+
+  <h3 id="mt-first">A first program</h3>
+  <p>A line without a number runs straight away:</p>
+<pre class="term"><span class="u">print "Hello, Rimer!"</span>
+Hello, Rimer!
+<span class="u">? 2+2</span>
+4</pre>
+  <p>A line with a number is stored as part of the program. <code>run</code> runs it:</p>
+<pre class="term"><span class="u">10 cls</span>
+<span class="u">20 for i = 1 to 5</span>
+<span class="u">30 print "Line "; int(i)</span>
+<span class="u">40 next i</span>
+<span class="u">run</span>
+Line 1
+Line 2
+Line 3
+Line 4
+Line 5
+Done, 40:0</pre>
+  <p>When a program ends, BASIC-D tells you where: <code>Done, 40:0</code> means it finished at line 40, statement 0. Errors and stops are reported the same way, so you always know which line to look at.</p>
+
+  <h3 id="mt-iface">The bas interface</h3>
+  <p>The commands of the <code>bas</code> interface work from the shell, without opening the interpreter. That's the quick way to run a program from the SD card:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">bas:</span>
+<span class="p">bas&gt;</span><span class="u">load snake.bas</span>
+"snake.bas" loaded, 98812 bytes free.
+<span class="p">bas&gt;</span><span class="u">run</span></pre>
+  <table>
+    <thead><tr><th>Command</th><th>Does</th></tr></thead>
+    <tr><td><code>bas</code></td><td>open the interpreter</td></tr>
+    <tr><td><code>load file [line]</code></td><td>load a program; with a line number, run it from there straight away</td></tr>
+    <tr><td><code>run [line]</code></td><td>run the program, from the start or from a line</td></tr>
+    <tr><td><code>list</code></td><td>list the program</td></tr>
+    <tr><td><code>var</code></td><td>list the variables with their types and values</td></tr>
+    <tr><td><code>new</code></td><td>delete the program and the variables</td></tr>
+  </table>
+  <p>A program can be started from a shell script or the startup line the same way: <code>bas:load clock.bas 10</code>.</p>
+</section>
+
+<!-- ============================================================ 2 EDITOR -->
+<section class="chapter" id="editor">
+  <div class="chapter-head"><div class="num">2</div><h2>The editor</h2><div class="sub">Typing and changing programs</div></div>
+
+  <p class="opening">There is no separate editor. You type lines at the prompt, and the line number decides what happens to them - the same way it worked on every home computer of the eighties.</p>
+
+  <h3 id="ed-modes">Direct mode and program lines</h3>
+  <ul>
+    <li><b>No line number</b> - the line runs immediately. That's direct mode, good for commands (<code>run</code>, <code>list</code>, <code>save</code>) and quick calculations.</li>
+    <li><b>A line number from 1 to 65535</b> - the line goes into the program. Lines are kept in number order, whatever order you type them in.</li>
+  </ul>
+  <p>Number in tens: <code>10</code>, <code>20</code>, <code>30</code>. It leaves room for lines you'll want to add later.</p>
+  <p>The line is coloured while you type it, so typos show up before you press <kbd>ENTER</kbd>: keywords, functions, numbers, strings and remarks each have their own colour. A word that stays in the default colour where you expected a keyword is a typo - or written in capitals. BASIC-D keywords are lower case only; <code>PRINT</code> is not <code>print</code>.</p>
+
+  <figure>
+    <img class="lcd" src="img/bas/listing.png" alt="A BASIC-D listing with syntax colouring">
+    <figcaption><b>A listing.</b> Line numbers in green, keywords and functions in their own colours, numbers in red, strings in blue.</figcaption>
+  </figure>
+
+  <h3 id="ed-edit">Changing a program</h3>
+  <table>
+    <thead><tr><th>To</th><th>Do</th></tr></thead>
+    <tr><td>Add a line</td><td>type it with a new number</td></tr>
+    <tr><td>Replace a line</td><td>type it again with the same number</td></tr>
+    <tr><td>Delete a line</td><td>type its number alone and press <kbd>ENTER</kbd></td></tr>
+    <tr><td>Edit a line</td><td>type its number, then press <kbd class="ss">SS</kbd> + <kbd>6</kbd> (down): the line appears for editing. Change it and press <kbd>ENTER</kbd></td></tr>
+    <tr><td>Repeat the last direct command</td><td><kbd class="ss">SS</kbd> + <kbd>7</kbd> (up) brings it back</td></tr>
+  </table>
+
+  <h3 id="ed-keys">Keys</h3>
+  <table>
+    <thead><tr><th>Keys</th><th>Does</th></tr></thead>
+    <tr><td><kbd class="ss">SS</kbd> + <kbd>5</kbd> / <kbd>8</kbd></td><td>cursor left / right in the line</td></tr>
+    <tr><td><kbd class="ss">SS</kbd> + <kbd>0</kbd></td><td>backspace</td></tr>
+    <tr><td><kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>0</kbd></td><td>delete</td></tr>
+    <tr><td><kbd>CS</kbd> + <kbd class="ss">SS</kbd> + <kbd>5</kbd> / <kbd>8</kbd></td><td>start / end of the line</td></tr>
+    <tr><td><kbd class="ss">SS</kbd> + <kbd>7</kbd></td><td>recall the last direct command</td></tr>
+    <tr><td><kbd class="ss">SS</kbd> + <kbd>6</kbd></td><td>after a line number: fetch that line for editing</td></tr>
+    <tr><td><kbd>CS</kbd> + <kbd>SPACE</kbd></td><td>BREAK - stops a running program</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 3 PROGRAMS -->
+<section class="chapter" id="progs">
+  <div class="chapter-head"><div class="num">3</div><h2>Programs and files</h2><div class="sub">run, list, save, load</div></div>
+
+  <p class="opening">These commands work in direct mode. Most of them can also be used inside a program, though a program that lists or saves itself is rarely what you want.</p>
+
+  <h3 id="pr-run">Running and stopping</h3>
+  <table>
+    <thead><tr><th>Command</th><th>Does</th></tr></thead>
+    <tr><td><code>run</code></td><td>run from the first line</td></tr>
+    <tr><td><code>run 100</code></td><td>run from line 100, or from the next line after it</td></tr>
+    <tr><td><code>stop</code></td><td>in a program: stop here, with the message <code>Stopped, line:statement</code></td></tr>
+    <tr><td><kbd>CS</kbd> + <kbd>SPACE</kbd></td><td>BREAK: stop the running program at the end of the current line</td></tr>
+    <tr><td><code>cont</code></td><td>continue after a BREAK, from where it stopped</td></tr>
+  </table>
+<pre class="term"><span class="u">run</span>
+Break into program: 120:0
+<span class="u">print x</span>
+14.0
+<span class="u">cont</span></pre>
+  <p>Between BREAK and <code>cont</code> you can look at variables, or change them, in direct mode. <code>cont</code> works after BREAK only; after <code>stop</code> or the end of the program, use <code>run</code> or <code>run line</code>.</p>
+
+  <h3 id="pr-list">Listing</h3>
+<pre class="term"><span class="u">list</span>
+<span class="u">list 100</span>
+<span class="u">list 100,5</span></pre>
+  <p><code>list</code> clears the screen and shows the program; with a number, from that line on; with two numbers, that many lines. When the screen is full it asks <code>more(y/n)?</code> - <kbd>Y</kbd> shows the next page, any other key stops.</p>
+
+  <h3 id="pr-files">Saving and loading</h3>
+<pre class="term"><span class="u">save "bars.bas"</span>
+<span class="u">new</span>
+<span class="u">load "bars.bas"</span></pre>
+  <p>Files go to the SD card, to the current folder of the shell. The name is a string, so it needs the quotes. <code>save</code> lists the program as it writes it, and asks before it overwrites a file. Without a name - <code>save ""</code> - the file is <code>prog.bas</code>.</p>
+  <p>A saved program is plain text, one line per program line, so you can write programs on the PC in any editor and copy them to the card. When loading, lines that start with <code>#</code> are skipped - handy for notes in a file - and every other line must start with a line number.</p>
+
+  <div class="callout warn"><div><code>load</code> adds the lines to the program already in memory; it doesn't clear it first. If a line number is already there, loading stops with <code>Duplicate line number</code>. Type <code>new</code> before loading another program.</div></div>
+
+  <h3 id="pr-clear">new and clear</h3>
+  <p><code>new</code> deletes the program and all variables and prints the free memory. <code>clear</code> deletes the variables, arrays and functions but keeps the program.</p>
+  <p><code>run</code> doesn't clear variables. That's useful - a variable set in direct mode is still there when the program runs - but it also means a program with <code>dim</code> or <code>def</code> fails the second time you run it, because the array or function already exists. Start such programs with <code>clear</code>:</p>
+<pre class="file">10 clear
+20 dim t[5]
+30 def sq(x) = x * x</pre>
+</section>
+
+<!-- ============================================================ 4 VARIABLES -->
+<section class="chapter" id="vars">
+  <div class="chapter-head"><div class="num">4</div><h2>Numbers, strings, variables</h2><div class="sub">Five types and how to pick one</div></div>
+
+  <p class="opening">A variable comes to life the first time you assign it. There are no declarations: the end of the name tells BASIC-D what type it is.</p>
+
+  <h3 id="va-names">Names and types</h3>
+  <table>
+    <thead><tr><th>Name ends with</th><th>Type</th><th>Holds</th><th>Example</th></tr></thead>
+    <tr><td>anything else</td><td>float</td><td>32-bit floating point, about 7 digits</td><td><code>temp</code>, <code>x</code></td></tr>
+    <tr><td><code>$</code></td><td>string</td><td>text, up to 127 characters</td><td><code>name$</code></td></tr>
+    <tr><td><code>.i</code></td><td>integer</td><td>signed 32-bit, ±2147483647</td><td><code>count.i</code></td></tr>
+    <tr><td><code>.w</code></td><td>word</td><td>unsigned 16-bit, 0 to 65535</td><td><code>addr.w</code></td></tr>
+    <tr><td><code>.b</code></td><td>byte</td><td>unsigned 8-bit, 0 to 255</td><td><code>key.b</code></td></tr>
+  </table>
+  <ul>
+    <li>Names are made of letters and digits, start with a letter, and are case sensitive: <code>Speed</code> and <code>speed</code> are two variables.</li>
+    <li>A one-letter name is always a float: <code>a</code>, <code>x</code>, <code>n</code>.</li>
+    <li>A name can't be a keyword: <code>print = 5</code> gives <code>Using reserved name</code>.</li>
+    <li>Comparisons give a sixth type, <b>bool</b>, printed as <code>true</code> or <code>false</code>. Stored in a number variable, it becomes 1 or 0.</li>
+  </ul>
+<pre class="term"><span class="u">n.b = 250: n.b = n.b + 10: print n.b</span>
+4
+<span class="u">w.w = 65535: w.w = w.w + 2: print w.w</span>
+1</pre>
+  <p>Bytes and words wrap around, the way they do in C. That's what you want for register values and counters, and what you don't want for anything else.</p>
+  <p>To see what is defined, use <code>bas:var</code> from the shell.</p>
+
+  <h3 id="va-lit">Writing numbers</h3>
+  <table>
+    <thead><tr><th>Written as</th><th>Is</th></tr></thead>
+    <tr><td><code>42</code>, <code>-7</code></td><td>integer</td></tr>
+    <tr><td><code>0x1F</code></td><td>integer, hexadecimal (31)</td></tr>
+    <tr><td><code>0b1010</code></td><td>integer, binary (10)</td></tr>
+    <tr><td><code>3.5</code>, <code>.25</code>, <code>1.5e3</code></td><td>float</td></tr>
+  </table>
+
+  <h3 id="va-int">Whole numbers and floats</h3>
+  <p>This is the one thing in BASIC-D that surprises people. A number without a decimal point is an integer, and an operation on two integers is done in integers:</p>
+<pre class="term"><span class="u">a = 7/2: b = 7/2.0: c.i = 7/2</span>
+<span class="u">print a, b, c.i</span>
+3.0
+3.5
+3</pre>
+  <p><code>7/2</code> is 3, even when you store it in a float. As soon as one side of an operation is a float, the result is a float, so write <code>7/2.0</code> or <code>x/2.0</code> when you want the fraction. Loop variables of <code>for</code> are always floats, so <code>i/2</code> inside a loop is a float division.</p>
+  <p>Integers are fast and exact. Floats print with up to three decimals: <code>1/3.0</code> prints <code>0.333</code>, and a float with no fraction still shows <code>.0</code>. Use <code>int()</code> to print a float as a whole number.</p>
+
+  <h3 id="va-conv">Converting</h3>
+  <table>
+    <thead><tr><th>Function</th><th>Gives</th><th>Example</th></tr></thead>
+    <tr><td><code>int(x)</code></td><td>integer, the fraction cut off</td><td><code>int(3.9)</code> = 3, <code>int(-3.9)</code> = -3</td></tr>
+    <tr><td><code>int(s$)</code></td><td>a string read as a number, also <code>0x</code> and <code>0b</code></td><td><code>int("0x1F")</code> = 31</td></tr>
+    <tr><td><code>byte(x)</code></td><td>byte, the low 8 bits</td><td><code>byte(300)</code> = 44</td></tr>
+    <tr><td><code>word(x)</code></td><td>word, the low 16 bits</td><td><code>word(70000)</code> = 4464</td></tr>
+    <tr><td><code>word(hi.b, lo.b)</code></td><td>a word made of two bytes, high byte first</td><td><code>word(byte(0x12), byte(0x34))</code> = 0x1234</td></tr>
+    <tr><td><code>val$(x)</code></td><td>a number as a string</td><td><code>val$(3.5)</code> = "3.5"</td></tr>
+    <tr><td><code>hex$(x)</code></td><td>hexadecimal string, 2, 4 or 8 digits for byte, word, integer</td><td><code>hex$(byte(255))</code> = "FF"</td></tr>
+    <tr><td><code>bin$(x)</code></td><td>binary string, 8, 16 or 32 digits</td><td><code>bin$(byte(5))</code> = "00000101"</td></tr>
+  </table>
+  <p>Assigning converts too: a float stored in <code>n.i</code> loses its fraction, an integer stored in a float becomes a float. A number can't go into a string variable or the other way round - that's <code>Type mismatch</code>. <code>val$()</code> and <code>int()</code> are the way across.</p>
+</section>
+
+<!-- ============================================================ 5 EXPRESSIONS -->
+<section class="chapter" id="expr">
+  <div class="chapter-head"><div class="num">5</div><h2>Expressions</h2><div class="sub">Arithmetic, comparisons, logic, bits</div></div>
+
+  <p class="opening">Expressions work as in most languages, with one difference worth knowing in advance: the bit operators bind more loosely than the comparisons.</p>
+
+  <h3 id="ex-ops">Operators</h3>
+  <table>
+    <thead><tr><th>Kind</th><th>Operators</th><th>Example</th></tr></thead>
+    <tr><td>Arithmetic</td><td><code>+ - * /</code>, <code>%</code> remainder</td><td><code>17 % 5</code> = 2</td></tr>
+    <tr><td>Comparison</td><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td><td><code>3 &gt; 2</code> = true</td></tr>
+    <tr><td>Logic</td><td><code>and or not</code> (or <code>!</code> for not)</td><td><code>3 &gt; 2 and 1 &gt; 2</code> = false</td></tr>
+    <tr><td>Bits</td><td><code>&amp; | ^</code> and, or, xor; <code>~</code> invert; <code>&lt;&lt; &gt;&gt;</code> shift</td><td><code>6 &amp; 3</code> = 2, <code>1 &lt;&lt; 4</code> = 16</td></tr>
+  </table>
+  <ul>
+    <li><code>^</code> is exclusive or, not a power. For powers there is <code>pwr(x, y)</code>.</li>
+    <li>The bit operators work on integers, bytes and words. On a float they give <code>Type mismatch</code> - use <code>int()</code> or an integer variable.</li>
+    <li><code>and</code> and <code>or</code> are logical: any value other than 0 counts as true. To test a bit, use <code>&amp;</code>.</li>
+  </ul>
+<pre class="term"><span class="u">x.i = 6</span>
+<span class="u">print x.i &amp; 3, x.i | 1, x.i &lt;&lt; 2, x.i &gt;&gt; 1, ~x.i</span>
+2
+7
+24
+3
+-7</pre>
+
+  <h3 id="ex-prec">Precedence</h3>
+  <table>
+    <thead><tr><th>Order</th><th>Operators</th></tr></thead>
+    <tr><td>1 (first)</td><td>functions, brackets</td></tr>
+    <tr><td>2</td><td><code>* / %</code></td></tr>
+    <tr><td>3</td><td><code>+ -</code></td></tr>
+    <tr><td>4</td><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td></tr>
+    <tr><td>5</td><td><code>not ~</code></td></tr>
+    <tr><td>6 (last)</td><td><code>and or &amp; | ^ &lt;&lt; &gt;&gt;</code></td></tr>
+  </table>
+  <p>Because the bit operators come last, <code>x.i &amp; 1 = 1</code> means <code>x.i &amp; (1 = 1)</code>. Put brackets around bit tests, always:</p>
+<pre class="file">50 if (status.b &amp; 0x08) = 0 then goto 80</pre>
+
+  <h3 id="ex-str">Strings</h3>
+  <p><code>+</code> joins strings, <code>=</code> and <code>&lt;&gt;</code> compare them. The other operators don't work on strings.</p>
+<pre class="term"><span class="u">name$ = "Rimer": print "Hello, " + name$ + "!"</span>
+Hello, Rimer!
+<span class="u">print "abc" = "abc", "abc" &lt;&gt; "abd"</span>
+true
+true</pre>
+  <p>Inside a string, <code>\"</code> is a quote character: <code>print "He said \"hi\""</code>. A string can be up to 127 characters long; a longer result gives <code>String too long</code>.</p>
+</section>
+
+<!-- ============================================================ 6 ARRAYS -->
+<section class="chapter" id="arrays">
+  <div class="chapter-head"><div class="num">6</div><h2>Arrays</h2><div class="sub">dim and square brackets</div></div>
+
+  <p class="opening">Arrays use square brackets, both in <code>dim</code> and when you use them. Indexes start at 0, so <code>dim t[5]</code> has <code>t[0]</code> to <code>t[4]</code>.</p>
+
+<pre class="file">10 clear
+20 dim t[5] = 12.5, 13, 14.2, 15, 13.8
+30 sum = 0
+40 for i = 0 to 4: sum = sum + t[i]: next i
+50 print "Average: "; sum / 5</pre>
+<pre class="term">Average: 13.7</pre>
+  <ul>
+    <li>The type comes from the name, as with variables: <code>dim v.b[100]</code> is 100 bytes, <code>dim r.i[10]</code> ten integers.</li>
+    <li>Two dimensions: <code>dim grid[8,8]</code>, used as <code>grid[row, col]</code>.</li>
+    <li>A list after <code>=</code> fills the array from the start: <code>dim t[5] = 1, 2, 3</code>. The rest is not set, so fill everything you read.</li>
+    <li>A list in an assignment fills from that element on: <code>t[1] = 20, 21</code> sets <code>t[1]</code> and <code>t[2]</code>. On a two-dimensional array it carries on into the next row.</li>
+    <li>An index outside the array gives <code>Array out of range</code>. <code>dim</code> on a name that exists gives <code>Array redefine</code> - see <a href="#pr-clear">clear</a>.</li>
+  </ul>
+
+  <h3>String arrays</h3>
+  <p>A string array has a fixed length for every element, given as the second number:</p>
+<pre class="file">60 dim day$[7,9] = "Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"
+70 print day$[2]</pre>
+<pre class="term">Wednesday</pre>
+  <p><code>day$[7,9]</code> is seven strings of up to nine characters. Longer strings are cut. A string array has one index only.</p>
+  <p>Arrays live in the heap, next to the program. Byte and word arrays are the economical ones: <code>dim v.b[1000]</code> takes 1000 bytes, <code>dim v[1000]</code> takes 4000.</p>
+</section>
+
+<!-- ============================================================ 7 FLOW -->
+<section class="chapter" id="flow">
+  <div class="chapter-head"><div class="num">7</div><h2>Program flow</h2><div class="sub">Decisions, jumps, loops</div></div>
+
+  <p class="opening">Several statements can share a line, separated by colons. That matters for <code>if</code>: everything after <code>then</code> on the same line belongs to it.</p>
+
+  <h3 id="fl-if">if ... then</h3>
+<pre class="file">10 input "Temperature: ", t
+20 if t &gt; 30 then print "Hot!": ink(2): goto 50
+30 if t &lt; 10 then print "Cold!": goto 50
+40 print "Fine."
+50 ink(7)</pre>
+  <p>If the condition is true, the rest of the line runs; if it's false, the rest of the line is skipped and the program goes on with the next line. There is no <code>else</code> - the next line is the else, as in line 30. A jump needs <code>goto</code>: <code>then goto 50</code>, not <code>then 50</code>.</p>
+  <p>The condition is any number: 0 is false, everything else is true. So <code>if k.b then ...</code> means "if a key was pressed".</p>
+
+  <h3 id="fl-goto">goto and gosub</h3>
+<pre class="file">10 for n = 1 to 15
+20 if n % 3 = 0 then goto 50
+30 print int(n); " ";
+40 goto 60
+50 print "* ";
+60 next n
+70 print
+80 gosub 200: gosub 200
+90 stop
+200 print "in subroutine": return</pre>
+<pre class="term">1 2 * 4 5 * 7 8 * 10 11 * 13 14 *
+in subroutine
+in subroutine
+Stopped, 90:0</pre>
+  <p><code>goto</code> jumps; <code>gosub</code> jumps and <code>return</code> comes back to the statement after the <code>gosub</code> - even on the same line, as in line 80. Subroutines can call other subroutines, 16 levels deep. The line number can be an expression: <code>goto 100 + choice * 10</code>.</p>
+
+  <h3 id="fl-for">for ... next</h3>
+<pre class="file">10 for i = 1 to 10
+20 print int(i)
+30 next i
+40 for k = 10 to 0 step -2: print int(k); " ";: next k</pre>
+  <ul>
+    <li><code>next</code> needs the variable name: <code>next i</code>.</li>
+    <li>Without <code>step</code>, the loop counts up by 1 - or down by 1 if the start is bigger than the end.</li>
+    <li>The step can be a fraction: <code>for a = 0 to 6.28 step 0.1</code>.</li>
+    <li>Loops can be nested, and a whole loop can sit on one line, as in line 40.</li>
+    <li>The body always runs at least once; the test is done at <code>next</code>.</li>
+    <li>After the loop, the variable holds the last value plus the step.</li>
+  </ul>
+
+  <h3 id="fl-rem">Remarks</h3>
+<pre class="file">10 rem this whole line is a remark
+20 x = 5 ' and this is the rest of a line</pre>
+  <p><code>rem</code> at the start of a statement, or an apostrophe anywhere, turns the rest of the line into a remark. Remarks take memory, but they don't slow the program.</p>
+</section>
+
+<!-- ============================================================ 8 TEXT -->
+<section class="chapter" id="text">
+  <div class="chapter-head"><div class="num">8</div><h2>Text and keyboard</h2><div class="sub">print, at, ink, input, inkey</div></div>
+
+  <p class="opening">The screen is 40 columns by 20 lines of text with the standard font, and the same 320 x 240 pixels for graphics. Text and graphics share it, so you can label a drawing or draw a frame around a menu.</p>
+
+  <h3 id="tx-print">print</h3>
+  <p><code>print</code> - or <code>?</code> - prints values. What separates them decides where the next one goes:</p>
+  <table>
+    <thead><tr><th>Separator</th><th>Next value</th></tr></thead>
+    <tr><td><code>;</code></td><td>right after the previous one</td></tr>
+    <tr><td><code>,</code></td><td>on the next line</td></tr>
+    <tr><td><code>;</code> at the end</td><td>the cursor stays on the line, the next <code>print</code> continues it</td></tr>
+  </table>
+<pre class="term"><span class="u">print "Volts: "; 3.3; " V"</span>
+Volts: 3.3 V
+<span class="u">print 1, 2</span>
+1
+2
+<span class="u">print</span>
+</pre>
+  <p>Numbers print without spaces around them, so add your own: <code>print "a="; a; " b="; b</code>. <code>print</code> alone prints an empty line.</p>
+
+  <h3 id="tx-at">Position and colour</h3>
+  <p>Three functions change where and how the next text goes. They are used inside <code>print</code>, or as statements of their own:</p>
+  <table>
+    <thead><tr><th>Function</th><th>Does</th></tr></thead>
+    <tr><td><code>at(col, line)</code></td><td>moves the cursor; columns 1-40, lines 1-20, from the top left corner</td></tr>
+    <tr><td><code>ink(c)</code></td><td>text and drawing colour</td></tr>
+    <tr><td><code>paper(c)</code></td><td>background colour of the text</td></tr>
+    <tr><td><code>cls</code></td><td>clears the screen to the paper colour, cursor to the top left</td></tr>
+  </table>
+<pre class="file">10 cls
+20 paper(1): ink(15)
+30 print at(12,2);" RIMER MENU "
+40 paper(0)
+50 print at(10,5);ink(14);"1";ink(7);" - Measure"
+60 print at(10,6);ink(14);"2";ink(7);" - Plot"
+70 print at(10,7);ink(14);"0";ink(7);" - Exit"
+80 k.b = inkey()
+90 if k.b = 0 then goto 80
+100 print at(10,10);"You pressed: "; k.b</pre>
+  <figure>
+    <img class="lcd" src="img/bas/menu.png" alt="A menu drawn by BASIC-D with a blue title bar and yellow numbers">
+    <figcaption><b>A menu.</b> The program above, after pressing <kbd>2</kbd> - key code 50.</figcaption>
+  </figure>
+  <p>The colours are numbers from the palette in <a href="#gr-colour">chapter 9</a>; 0-15 are the usual sixteen. <code>at</code> outside the screen gives <code>Variable out of range</code>.</p>
+
+  <h3 id="tx-input">input</h3>
+<pre class="file">10 input "Your name: ", n$, "Age: ", age
+20 print "Hello, "; n$; ". In ten years you'll be "; age + 10</pre>
+  <p><code>input</code> prints the strings it's given and reads a value into each variable, in order. The person types it and presses <kbd>ENTER</kbd>; the line can be edited while typing. A number variable gets the number typed - anything that isn't a number reads as 0 - and a string variable gets the text. <code>input</code> works with float, integer and string variables.</p>
+
+  <h3 id="tx-keys">inkey, pause, sleep</h3>
+  <table>
+    <thead><tr><th>Statement</th><th>Does</th></tr></thead>
+    <tr><td><code>inkey()</code></td><td>the code of the key pressed, or 0 if none; doesn't wait</td></tr>
+    <tr><td><code>pause</code></td><td>waits for any key</td></tr>
+    <tr><td><code>sleep ms</code></td><td>waits that many milliseconds: <code>sleep 500</code></td></tr>
+  </table>
+  <p><code>inkey()</code> is how games read the keyboard: check it in the main loop and act on what comes back. It returns the character code - <code>a</code> is 97, <code>A</code> is 65, <code>0</code> is 48, <kbd>SPACE</kbd> is 32, <kbd>ENTER</kbd> is 10. Each key is reported once, then again after the repeat delay if it's held.</p>
+  <p>The arrow keys send two codes, one per call: 91 and then 65 (up), 66 (down), 67 (right) or 68 (left). Escape, <kbd class="ss">SS</kbd> + <kbd>1</kbd>, gives 27.</p>
+<pre class="file">10 x = 20: y = 10
+20 print at(x, y); "@";
+30 k.b = inkey(): if k.b = 0 then goto 30
+40 print at(x, y); " ";
+50 if k.b = 97 and x &gt; 1 then x = x - 1
+60 if k.b = 100 and x &lt; 40 then x = x + 1
+70 if k.b = 119 and y &gt; 1 then y = y - 1
+80 if k.b = 115 and y &lt; 20 then y = y + 1
+90 if k.b &lt;&gt; 48 then goto 20</pre>
+  <p>Moves an <code>@</code> around with <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>; <kbd>0</kbd> ends it.</p>
+</section>
+
+<!-- ============================================================ 9 GRAPHICS -->
+<section class="chapter" id="graphics">
+  <div class="chapter-head"><div class="num">9</div><h2>Graphics</h2><div class="sub">plot, draw, rect, circle, bar</div></div>
+
+  <p class="opening">The drawing statements take their numbers in brackets or without them: <code>circle(160, 120, 50)</code> and <code>circle 160, 120, 50</code> are the same. They all draw in the current <code>ink</code> colour.</p>
+
+  <h3 id="gr-screen">The screen</h3>
+  <p>The screen is 320 pixels wide and 240 high. <b>x</b> goes from 0 on the left to 319 on the right, <b>y</b> from 0 at the top to 239 at the bottom. A negative coordinate gives <code>Variable out of range</code>; anything drawn past the right or bottom edge is simply not drawn.</p>
+  <p>Text cells are 8 x 12 pixels, so text column <code>c</code> starts at x = (c-1)*8 and text line <code>l</code> at y = (l-1)*12. That's how the labels in the picture below line up with the shapes.</p>
+
+  <h3 id="gr-shapes">Points, lines, shapes</h3>
+  <table>
+    <thead><tr><th>Statement</th><th>Draws</th></tr></thead>
+    <tr><td><code>plot(x, y)</code></td><td>a point; it becomes the start of the next <code>draw</code></td></tr>
+    <tr><td><code>draw(x, y)</code></td><td>a line from the last point to x,y</td></tr>
+    <tr><td><code>draw(x1, y1, x2, y2)</code></td><td>a line from x1,y1 to x2,y2</td></tr>
+    <tr><td><code>rect(x, y, w, h [, fill])</code></td><td>a rectangle, top left corner at x,y; <code>fill</code> 1 fills it</td></tr>
+    <tr><td><code>circle(x, y, r [, fill])</code></td><td>a circle around x,y; <code>fill</code> 1 fills it</td></tr>
+  </table>
+<pre class="file">10 cls
+20 ink(10): rect(10,10,90,60)
+30 ink(12): rect(115,10,90,60,1)
+40 ink(14): circle(270,38,30)
+50 ink(13): circle(55,150,35,1)
+60 ink(11): plot(120,120): draw(200,180): draw(120,180): draw(120,120)
+70 ink(9): bar(225,120,85,14,70)
+80 ink(15): bar(260,225,90,14,40,1)
+90 ink(7): print at(2,7);"rect";at(15,7);"rect,fill";at(32,7);"circle"
+95 print at(4,17);"circle,fill";at(16,17);"draw";at(29,13);"bar";at(25,19);"bar,vert";
+100 pause</pre>
+  <figure>
+    <img class="lcd" src="img/bas/shapes.png" alt="Rectangles, circles, a triangle and two bars drawn by BASIC-D">
+    <figcaption><b>The shapes demo.</b> The program above.</figcaption>
+  </figure>
+
+  <h3>XOR drawing</h3>
+  <p>Every drawing statement has one more optional number that switches to XOR mode: the pixel colour is inverted with the ink colour instead of being replaced. Drawing the same thing twice in XOR mode puts the screen back the way it was, which is the classic way to move a pointer or a needle without redrawing the background.</p>
+  <table>
+    <thead><tr><th>Statement</th><th>XOR form</th></tr></thead>
+    <tr><td><code>draw</code></td><td><code>draw(x, y, 1)</code>, <code>draw(x1, y1, x2, y2, 1)</code></td></tr>
+    <tr><td><code>rect</code></td><td><code>rect(x, y, w, h, fill, 1)</code></td></tr>
+    <tr><td><code>circle</code></td><td><code>circle(x, y, r, fill, 1)</code></td></tr>
+    <tr><td><code>plot</code></td><td><code>plot(x, y, 0)</code> - the other way round: 0 is XOR, 1 is normal</td></tr>
+  </table>
+<pre class="file">10 cls: ink(14)
+20 for a = 0 to 3.14 step 0.05
+30 x = 160 - 80 * cos(a): y = 200 - 80 * sin(a)
+40 draw(160, 200, x, y, 1): sleep 20: draw(160, 200, x, y, 1)
+50 next a</pre>
+  <p>A needle sweeping over a half circle. Line 40 draws it, waits, and draws it again to erase it.</p>
+
+  <h3 id="gr-bar">Bars</h3>
+  <p><code>bar(x, y, length, width, percent [, vertical])</code> draws a bar graph filled to the given percentage, 0 to 100. The filled part is in ink, the rest in paper colour, so drawing a new value over an old one just works. A horizontal bar starts at x,y and grows to the right; a vertical one (<code>vertical</code> = 1) stands on x,y and grows upwards.</p>
+<pre class="file">10 cls: ink(12): v = 0
+20 bar(40, 100, 240, 16, v)
+30 print at(18, 11); int(v); "% "
+40 v = v + 5: if v &gt; 100 then v = 0
+50 sleep 100: goto 20</pre>
+
+  <h3 id="gr-colour">Colours</h3>
+  <p><code>ink</code> and <code>paper</code> take a palette number from 0 to 255. The first sixteen are the usual ones:</p>
+  <table>
+    <thead><tr><th></th><th>Normal</th><th></th><th>Bright</th></tr></thead>
+    <tr><td>0</td><td>black</td><td>8</td><td>grey</td></tr>
+    <tr><td>1</td><td>blue</td><td>9</td><td>bright blue</td></tr>
+    <tr><td>2</td><td>red</td><td>10</td><td>bright red</td></tr>
+    <tr><td>3</td><td>magenta</td><td>11</td><td>bright magenta</td></tr>
+    <tr><td>4</td><td>green</td><td>12</td><td>bright green</td></tr>
+    <tr><td>5</td><td>cyan</td><td>13</td><td>bright cyan</td></tr>
+    <tr><td>6</td><td>yellow</td><td>14</td><td>bright yellow</td></tr>
+    <tr><td>7</td><td>white</td><td>15</td><td>bright white</td></tr>
+  </table>
+  <p>16 to 231 are a 6 x 6 x 6 colour cube and 232 to 255 a grey scale, the same as the 256-colour palette of a terminal.</p>
+<pre class="file">10 cls
+20 for c = 0 to 255
+30 n.i = c: ink(n.i): rect(n.i % 16 * 20, n.i / 16 * 15, 18, 13, 1)
+40 next c
+50 pause</pre>
+  <figure>
+    <img class="lcd" src="img/bas/palette.png" alt="A 16 by 16 grid of the 256 palette colours">
+    <figcaption><b>The palette.</b> Colour <i>n</i> is in row <i>n</i> / 16, column <i>n</i> % 16.</figcaption>
+  </figure>
+  <p>A <b>byte</b> passed to <code>ink</code> or <code>paper</code> is taken as the colour itself, in the screen's own 8-bit format: three bits red, three bits green, two bits blue, <code>rrrgggbb</code>. <code>ink(byte(0xE0))</code> is pure red, <code>ink(byte(0x1C))</code> pure green, <code>ink(byte(0x03))</code> pure blue. With it you can mix colours that aren't in the palette:</p>
+<pre class="file">10 def rgb.b(r,g,b) = byte(r * 32 + g * 4 + b)
+20 ink(rgb.b(7, 3, 0))</pre>
+</section>
+
+<!-- ============================================================ 10 DEF -->
+<section class="chapter" id="def">
+  <div class="chapter-head"><div class="num">10</div><h2>Your own functions</h2><div class="sub">def</div></div>
+
+  <p class="opening"><code>def</code> gives a name to an expression. After that it's used like any built-in function.</p>
+<pre class="file">10 clear
+20 def area(w, h) = w * h
+30 def c2f(c) = c * 9 / 5.0 + 32
+40 def hi$(n$) = "Hi, " + n$ + "!"
+50 print area(3, 4.5), c2f(100), hi$("Sergey")</pre>
+<pre class="term">13.5
+212.0
+Hi, Sergey!</pre>
+  <ul>
+    <li>The name follows the variable rules: <code>area</code> returns a float, <code>hi$</code> a string, <code>big.i</code> an integer.</li>
+    <li>Up to three arguments, or none: <code>def r() = rnd(6) + 1</code>, called as <code>r()</code>.</li>
+    <li>The arguments are local to the function. Other names in the expression are the program's variables, read when the function is called.</li>
+    <li>The expression is one line; there are no multi-line functions. For more, use <code>gosub</code>.</li>
+    <li>A function can't be defined twice - <code>Function redefine</code> - so put <code>def</code> after a <code>clear</code>, or in a part of the program that runs once.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 11 HW -->
+<section class="chapter" id="hw">
+  <div class="chapter-head"><div class="num">11</div><h2>Talking to the hardware</h2><div class="sub">sys, peek, poke</div></div>
+
+  <p class="opening">BASIC-D doesn't have its own commands for the ports. It doesn't need them: <code>sys</code> runs any shell command, and everything the shell can do - analog, digital, serial, I2C, SPI, settings - a program can do too.</p>
+
+  <h3 id="hw-sys">sys</h3>
+<pre class="file">sys "command" [, "var1", "var2", ...]</pre>
+  <p>The first string is a shell command line, exactly as you'd type it at the shell prompt. The output of the command is not printed. Instead, its values - separated by spaces, commas or new lines - are stored in the variables named after it, in order. The variables must exist before the call, so give them a value first.</p>
+<pre class="file">10 v = 0: b = 0
+20 sys "aio:"
+30 sys "adc", "v"
+40 print "Input: "; v; " V"
+50 sys "vbat", "b"
+60 print "Battery: "; b; " V"
+70 sys "dac 1.5"</pre>
+<pre class="term">Input: 1.652 V
+Battery: 3.912 V
+Done, 70:0</pre>
+  <ul>
+    <li><code>sys "aio:"</code> in line 20 switches the shell to the analog interface, so the commands after it can be short. The full form - <code>sys "aio:adc", "v"</code> - works too.</li>
+    <li>Make the first call to an interface a plain one, like line 20. The very first time an interface is used after power on it prints a start-up message, which would end up in your variable.</li>
+    <li>The command is a string, so it can be built: <code>sys "aio:dac " + val$(v)</code>.</li>
+    <li>Several commands go in one string, separated by <code>;</code>, as at the prompt: <code>sys "dio:pwr 1;dio:dir 3 1"</code>. Each command needs its interface, unless the shell has been switched to it before.</li>
+    <li>If the command fails, the program stops with <code>System call error</code> and the shell's message is printed.</li>
+  </ul>
+  <p>A saw-tooth on the analog output, three lines:</p>
+<pre class="file">10 v = 0
+20 sys "aio:dac " + val$(v)
+30 v = v + 0.1: if v &gt; 2.9 then v = 0
+40 goto 20</pre>
+  <p>The commands of each interface are in the <a href="index.html#ref">user manual</a>, appendix A.</p>
+
+  <h3 id="hw-peek">peek and poke</h3>
+  <p><code>peek(address)</code> reads 32 bits from memory; <code>poke(address, value)</code> writes the value, as 8, 16 or 32 bits depending on its type - a byte writes one byte, a word two, anything else four. The address is an integer.</p>
+<pre class="file">10 a.i = 0x41008000
+20 print hex$(peek(a.i))</pre>
+  <div class="callout warn"><div><code>poke</code> writes wherever you tell it to, including the registers of the microcontroller and the memory of the running firmware. A wrong address can hang the board - press RESET - or corrupt settings. Use it with the <a href="https://www.microchip.com/en-us/product/ATSAMD51J20A">SAMD51 datasheet</a> open.</div></div>
+</section>
+
+<!-- ============================================================ 12 BIG -->
+<section class="chapter" id="big">
+  <div class="chapter-head"><div class="num">12</div><h2>A bigger example</h2><div class="sub">The Mandelbrot set</div></div>
+
+  <p class="opening">The Mandelbrot set is the classic test of a small computer: a few lines of arithmetic, run tens of thousands of times. This is <code>mb.bas</code> from the sample card.</p>
+<pre class="file">10 cls
+20 ' L is the maximum iterations to try
+30 L = 100
+40 for I = 0 to 100
+50 for J = 0 to 100
+55 ' map from pixel coordinates (I,J) to math (U,V)
+60 U = I / 50 - 1.5
+70 V = J / 50 - 1
+80 X = U
+90 Y = V
+100 N = 0
+110 ' inner iteration loop starts here
+120 R = X * X
+130 Q = Y * Y
+140 if R + Q &gt; 4 or N &gt;= L then goto 190
+150 Y = 2 * X * Y + V
+160 X = R - Q + U
+170 N = N + 1
+180 goto 120
+190 ' compute the colour to plot
+200 if N &lt; 10 then ink(0): goto 206
+205 ink(16 * (N - 10) / (L - 10))
+206 xD = I * 2: yD = J * 2
+210 plot(xD, yD): plot(xD + 1, yD + 1)
+212 plot(xD + 1, yD): plot(xD, yD + 1)
+220 next J
+230 next I
+235 at(1, 18)
+240 stop</pre>
+  <figure>
+    <img class="lcd" src="img/bas/mandel.png" alt="The Mandelbrot set plotted in colour dots">
+    <figcaption><b>mb.bas.</b> 101 x 101 points, each drawn as 2 x 2 pixels. Points that escape slowly get colours from the palette.</figcaption>
+  </figure>
+  <p>A few things worth noticing:</p>
+  <ul>
+    <li>Upper case names work - <code>I</code>, <code>J</code>, <code>L</code> - as long as the keywords are lower case.</li>
+    <li><code>I / 50</code> is a float division because <code>I</code> is a loop variable, and loop variables are floats.</li>
+    <li>Lines 190 and 200 use <code>'</code> remarks between the statements; they cost nothing at run time.</li>
+    <li>The loop of lines 120-180 is a <code>goto</code> loop, because the number of steps isn't known in advance.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ A REFERENCE -->
+<section class="chapter" id="ref">
+  <div class="chapter-head"><div class="num appx">A</div><h2>Keyword reference</h2><div class="sub">Everything BASIC-D 0.50 knows</div></div>
+  <p>Square brackets are optional parts. Statements that take numbers accept them with or without round brackets.</p>
+
+  <div class="ref"><header><code>program</code><span>interpreter control</span></header><table>
+    <tr><td><code>run [line]</code></td><td>run the program</td></tr>
+    <tr><td><code>cont</code></td><td>continue after BREAK</td></tr>
+    <tr><td><code>stop</code></td><td>stop the program</td></tr>
+    <tr><td><code>list [line [,count]]</code></td><td>list the program</td></tr>
+    <tr><td><code>new</code></td><td>delete program and variables</td></tr>
+    <tr><td><code>clear</code></td><td>delete variables, arrays and functions</td></tr>
+    <tr><td><code>save "file"</code></td><td>save the program to the SD card</td></tr>
+    <tr><td><code>load "file"</code></td><td>add a program from the SD card</td></tr>
+    <tr><td><code>exit</code></td><td>direct mode only: back to the shell</td></tr>
+  </table></div>
+
+  <div class="ref"><header><code>flow</code><span>program flow</span></header><table>
+    <tr><td><code>if cond then ...</code></td><td>run the rest of the line if cond is not 0</td></tr>
+    <tr><td><code>goto line</code></td><td>jump</td></tr>
+    <tr><td><code>gosub line</code> / <code>return</code></td><td>call a subroutine and come back, 16 levels</td></tr>
+    <tr><td><code>for v = a to b [step s]</code> / <code>next v</code></td><td>loop</td></tr>
+    <tr><td><code>rem</code>, <code>'</code></td><td>remark</td></tr>
+  </table></div>
+
+  <div class="ref"><header><code>data</code><span>variables and arrays</span></header><table>
+    <tr><td><code>[let] var = expr</code></td><td>assign; <code>let</code> is optional</td></tr>
+    <tr><td><code>dim a[n [,m]] [= list]</code></td><td>array; <code>dim s$[n, len]</code> for strings</td></tr>
+    <tr><td><code>def f(args) = expr</code></td><td>function, up to 3 arguments</td></tr>
+  </table></div>
+
+  <div class="ref"><header><code>io</code><span>text and keyboard</span></header><table>
+    <tr><td><code>print</code>, <code>?</code></td><td>print; <code>;</code> joins, <code>,</code> new line</td></tr>
+    <tr><td><code>input ["prompt",] var [, ...]</code></td><td>read values from the keyboard</td></tr>
+    <tr><td><code>at(col, line)</code></td><td>cursor position, from 1,1</td></tr>
+    <tr><td><code>ink(c)</code>, <code>paper(c)</code></td><td>colours, palette 0-255 or <code>byte</code> for rrrgggbb</td></tr>
+    <tr><td><code>cls</code></td><td>clear the screen</td></tr>
+    <tr><td><code>inkey()</code></td><td>key code or 0</td></tr>
+    <tr><td><code>pause</code></td><td>wait for a key</td></tr>
+    <tr><td><code>sleep ms</code></td><td>wait</td></tr>
+  </table></div>
+
+  <div class="ref"><header><code>graphics</code><span>320 x 240, x right, y down</span></header><table>
+    <tr><td><code>plot x, y [, mode]</code></td><td>point; mode 0 is XOR</td></tr>
+    <tr><td><code>draw x, y [, xor]</code></td><td>line from the last point</td></tr>
+    <tr><td><code>draw x1, y1, x2, y2 [, xor]</code></td><td>line</td></tr>
+    <tr><td><code>rect x, y, w, h [, fill [, xor]]</code></td><td>rectangle</td></tr>
+    <tr><td><code>circle x, y, r [, fill [, xor]]</code></td><td>circle</td></tr>
+    <tr><td><code>bar x, y, len, width, % [, vertical]</code></td><td>bar graph</td></tr>
+  </table></div>
+
+  <div class="ref"><header><code>types</code><span>conversion</span></header><table>
+    <tr><td><code>int(x)</code></td><td>integer; from a string also <code>0x</code>, <code>0b</code></td></tr>
+    <tr><td><code>byte(x)</code>, <code>word(x)</code></td><td>low 8 / 16 bits</td></tr>
+    <tr><td><code>word(hi, lo)</code></td><td>word from two bytes</td></tr>
+    <tr><td><code>val$(x)</code></td><td>number to string</td></tr>
+    <tr><td><code>hex$(x)</code>, <code>bin$(x)</code></td><td>hexadecimal, binary string</td></tr>
+  </table></div>
+
+  <div class="ref"><header><code>math</code><span>angles in radians</span></header><table>
+    <tr><td><code>abs(x)</code></td><td>absolute value</td></tr>
+    <tr><td><code>sqr(x)</code></td><td>square root</td></tr>
+    <tr><td><code>pwr(x, y)</code></td><td>x to the power y</td></tr>
+    <tr><td><code>log(x)</code></td><td>natural logarithm</td></tr>
+    <tr><td><code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code>, <code>atn(x)</code></td><td>trigonometry</td></tr>
+    <tr><td><code>deg(x)</code>, <code>rad(x)</code></td><td>radians to degrees, degrees to radians</td></tr>
+    <tr><td><code>min(a, b)</code>, <code>max(a, b)</code></td><td>smaller, bigger of two</td></tr>
+    <tr><td><code>rnd(n)</code></td><td>random whole number from 0 to n-1, from the hardware random generator</td></tr>
+  </table></div>
+
+  <div class="ref"><header><code>system</code><span>hardware</span></header><table>
+    <tr><td><code>sys "cmd" [, "var", ...]</code></td><td>run a shell command, store its output</td></tr>
+    <tr><td><code>peek(addr)</code></td><td>read 32 bits</td></tr>
+    <tr><td><code>poke(addr, value)</code></td><td>write 8, 16 or 32 bits</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ B ERRORS -->
+<section class="chapter" id="errors">
+  <div class="chapter-head"><div class="num appx">B</div><h2>Error messages</h2><div class="sub">What they mean</div></div>
+  <p>An error stops the program with the message and the place: <code>Type mismatch, 70:1</code> is line 70, statement 1 - the second statement on the line, counting from 0. In direct mode the line is 0.</p>
+  <table>
+    <thead><tr><th>Message</th><th>Usually means</th></tr></thead>
+    <tr><td>Type mismatch</td><td>a string where a number is needed or the other way round; a bit operator on a float; <code>&lt;</code> or <code>&gt;</code> on strings</td></tr>
+    <tr><td>Unknown function</td><td>a statement BASIC-D doesn't know - often a keyword in capitals, or <code>then 100</code> without <code>goto</code></td></tr>
+    <tr><td>Unknown variable</td><td>a variable read before it was set, or a function that doesn't exist</td></tr>
+    <tr><td>Using reserved name</td><td>a keyword used as a variable name</td></tr>
+    <tr><td>Missing "then"</td><td><code>if</code> without <code>then</code></td></tr>
+    <tr><td>Missing parenthese</td><td>brackets don't match; an array used without <code>[ ]</code>; a function without <code>( )</code></td></tr>
+    <tr><td>Missing '='</td><td>an assignment or <code>def</code> without <code>=</code></td></tr>
+    <tr><td>Missing operand / operator</td><td>an expression with a piece missing: <code>2 +</code>, <code>2 3</code></td></tr>
+    <tr><td>Too few / too many arguments</td><td>wrong number of values for a function or statement</td></tr>
+    <tr><td>Divide by zero</td><td><code>/</code> or <code>%</code> by 0</td></tr>
+    <tr><td>Invalid line number</td><td><code>goto</code>, <code>gosub</code> or <code>run</code> to a line that doesn't exist</td></tr>
+    <tr><td>Incomplete FOR loop</td><td><code>for</code> without <code>to</code>; <code>next</code> with a variable that isn't a loop</td></tr>
+    <tr><td>GOSUB stack overflow</td><td>more than 16 <code>gosub</code> without <code>return</code> - usually a <code>goto</code> out of a subroutine</td></tr>
+    <tr><td>RETURN without GOSUB</td><td>the program ran into a subroutine; put a <code>stop</code> before it</td></tr>
+    <tr><td>Array redefine</td><td><code>dim</code> on an existing name - see <a href="#pr-clear">clear</a></td></tr>
+    <tr><td>Array out of range</td><td>an index outside the array, or too many values in a list</td></tr>
+    <tr><td>Wrong array dimentions</td><td>one index for a two-dimensional array or the other way round</td></tr>
+    <tr><td>Function redefine</td><td><code>def</code> on an existing name</td></tr>
+    <tr><td>Variable out of range</td><td><code>at</code> outside the screen; a negative coordinate</td></tr>
+    <tr><td>String too long</td><td>a string over 127 characters</td></tr>
+    <tr><td>Out of memory</td><td>arrays and program don't fit; <code>bas:new</code> frees everything</td></tr>
+    <tr><td>System call error</td><td>the shell command in <code>sys</code> failed; its message is printed above</td></tr>
+    <tr><td>Illigal "run" command</td><td><code>run</code> used inside a running program</td></tr>
+    <tr><td>Invalid delimiter</td><td>a <code>;</code> where it doesn't belong, outside <code>print</code></td></tr>
+    <tr><td>File not found, Cannot open file</td><td><code>load</code> or <code>save</code> with a wrong name or no SD card</td></tr>
+    <tr><td>No line number, Duplicate line number</td><td>when loading: a line without a number; a number that's already in memory</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ C LIMITS -->
+<section class="chapter" id="limits">
+  <div class="chapter-head"><div class="num appx">C</div><h2>Limits</h2><div class="sub">How far you can go</div></div>
+  <table>
+    <tr><th>Line numbers</th><td>1 to 65535</td></tr>
+    <tr><th>Line length</th><td>240 characters</td></tr>
+    <tr><th>Items in one line</th><td>about 30 - numbers, names, strings and operators. Split longer lines in two</td></tr>
+    <tr><th>Values in one expression</th><td>32</td></tr>
+    <tr><th>String length</th><td>127 characters</td></tr>
+    <tr><th>Array size</th><td>65535 per dimension, two dimensions; memory is the real limit</td></tr>
+    <tr><th>Nested <code>gosub</code></th><td>16</td></tr>
+    <tr><th>Function arguments</th><td>3</td></tr>
+    <tr><th>Integer</th><td>-2147483648 to 2147483647</td></tr>
+    <tr><th>Float</th><td>IEEE 754 single precision, about 7 significant digits, printed with up to 3 decimals</td></tr>
+    <tr><th>Memory</th><td>program, variables and arrays share the free heap, about 100 KB; <code>new</code> shows how much is left</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ D SAMPLES -->
+<section class="chapter" id="samples">
+  <div class="chapter-head"><div class="num appx">D</div><h2>Sample programs</h2><div class="sub">On the sample SD card</div></div>
+  <p>The <a href="https://github.com/RimerSBC/release/tree/main/sd_sample">sample card</a> has these programs in its root folder. Load them with <code>bas:load name.bas</code> and run them with <code>bas:run</code>.</p>
+  <table>
+    <thead><tr><th>File</th><th>What it does</th></tr></thead>
+    <tr><td><code>test.bas</code></td><td>Hello world, with remarks</td></tr>
+    <tr><td><code>ctree.bas</code></td><td>a Christmas tree of any size, in random colours</td></tr>
+    <tr><td><code>intest.bas</code></td><td><code>input</code> with several values</td></tr>
+    <tr><td><code>deffn.bas</code></td><td>user functions</td></tr>
+    <tr><td><code>array.bas</code></td><td>numeric and string arrays</td></tr>
+    <tr><td><code>for.bas</code></td><td>a slow counter</td></tr>
+    <tr><td><code>math.bas</code></td><td>a sine wave in text</td></tr>
+    <tr><td><code>mb.bas</code></td><td>the Mandelbrot set, <a href="#big">chapter 12</a></td></tr>
+    <tr><td><code>triangle.bas</code>, <code>uf.bas</code></td><td>the drawing statements, a small flag</td></tr>
+    <tr><td><code>circ.bas</code>, <code>rect.bas</code>, <code>draw.bas</code>, <code>plot.bas</code></td><td>random circles, rectangles, lines and dots; <kbd>SPACE</kbd> clears the screen in <code>draw</code> and <code>plot</code></td></tr>
+    <tr><td><code>gauge.bas</code></td><td>a needle gauge with XOR drawing</td></tr>
+    <tr><td><code>voltmeter.bas</code></td><td>the same gauge showing the analog input</td></tr>
+    <tr><td><code>saw.bas</code></td><td>a saw-tooth on the analog output</td></tr>
+    <tr><td><code>pulsegen.bas</code></td><td>a pulse generator on a SPORT pin, keys change width and frequency</td></tr>
+    <tr><td><code>leds.bas</code></td><td>blinking LEDs on a SPORT port</td></tr>
+    <tr><td><code>scr.bas</code>, <code>screen.bas</code></td><td>colours, <code>at</code> and key codes - shows the code of every key pressed; <kbd>0</kbd> ends</td></tr>
+    <tr><td><code>snake.bas</code></td><td>the snake game, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to steer</td></tr>
+  </table>
+
+  <footer>
+    &copy; 2025 Sergey Sanders, Sesa Design Inc. · Licensed under <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+  </footer>
+</section>
+
+</div></main>
+
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function update() {
+    var y = window.scrollY + 120, cur = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+  }
+  addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>

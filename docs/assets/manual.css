@@ -177,3 +177,6 @@ figure.full { width: min(calc(100vw - var(--nav-w) - 5rem), 100rem); position: r
 .gallery figure { margin: 0; }
 .gallery img { width: 100%; image-rendering: pixelated; border: 1px solid var(--rule); }
 .gallery figcaption { font: .78rem var(--sans); color: var(--faint); margin-top: .3rem; border: 0; padding: 0; }
+
+/* ---------- real screen captures, shown at 2x ---------- */
+figure img.lcd { width: 100%; max-width: 640px; image-rendering: pixelated; border: 1px solid var(--rule); }
