@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rimer SBC - Shell and Interfaces</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+
+<nav class="toc" aria-label="Contents">
+  <a class="brand" href="#top"><img src="img/logo.png" alt=""><div><b>Rimer SBC</b><span>Shell and interfaces · rshell v0.72</span></div></a>
+  <ol>
+    <li><a href="#line">The command line</a>
+      <ol>
+        <li><a href="#ln-iface">Interfaces and the prompt</a></li>
+        <li><a href="#ln-params">Parameters</a></li>
+        <li><a href="#ln-special">Special characters</a></li>
+        <li><a href="#ln-pipe">Pipes</a></li>
+        <li><a href="#ln-loop">Loops</a></li>
+        <li><a href="#ln-keys">Editing and history</a></li>
+        <li><a href="#ln-err">Errors</a></li>
+      </ol>
+    </li>
+    <li><a href="#builtin">Built-in commands</a>
+      <ol>
+        <li><a href="#bi-help">help, ver, iface, cls</a></li>
+        <li><a href="#bi-echo">echo</a></li>
+        <li><a href="#bi-path">path</a></li>
+        <li><a href="#bi-rs">rs - scripts</a></li>
+        <li><a href="#bi-start">Startup</a></li>
+        <li><a href="#bi-dbg">param, enum, eefrmt</a></li>
+      </ol>
+    </li>
+    <li><a href="#red">red - the text editor</a></li>
+    <li><a href="#sys">sys - system</a></li>
+    <li><a href="#utl">utl - utilities</a></li>
+    <li><a href="#set">set - settings</a></li>
+    <li><a href="#aio">aio - analog IO</a></li>
+    <li><a href="#dio">dio - digital IO</a></li>
+    <li><a href="#sio">sio - serial IO</a>
+      <ol>
+        <li><a href="#sio-setup">Channel, mode, bit rate</a></li>
+        <li><a href="#sio-spi">SPI</a></li>
+        <li><a href="#sio-uart">UART</a></li>
+        <li><a href="#sio-i2c">I2C</a></li>
+      </ol>
+    </li>
+    <li><a href="#sd">sd - SD card</a></li>
+    <li><a href="#eep">eep - EEPROM files</a></li>
+    <li><a href="#mem">mem - memory</a></li>
+    <li><a href="#others">bas and zx</a></li>
+    <li class="appx"><a href="#ref">A · Command index</a></li>
+    <li class="appx"><a href="#errors">B · Error messages</a></li>
+    <li class="appx"><a href="#limits">C · Limits</a></li>
+  </ol>
+</nav>
+
+<main id="top"><div class="page">
+
+<header class="cover">
+  <span class="kicker">Shell and interfaces</span>
+  <h1>Rimer SBC</h1>
+  <p>Every command of the Rimer shell, interface by interface: what it takes, what it prints, and how to put the commands together.</p>
+  <div class="meta">rshell v0.72 · Rimer firmware rimer_vX.XX.uf2 - commands can change between versions</div>
+  <div class="links">
+    <div><span>Manuals</span>
+      <a href="index.html">User manual</a>
+      <a href="hardware.html">Hardware manual</a>
+      <a href="fw_update.html">Firmware update</a>
+      <a href="zx.html">ZX Spectrum emulator</a>
+      <a href="basic.html">BASIC-D</a></div>
+    <div><span>Drawings (PDF)</span>
+      <a href="files/rimer_schematics.pdf">Schematics</a>
+      <a href="files/rimer_mech_layout.pdf">Mechanical layout</a></div>
+    <div><span>Online</span>
+      <a href="https://github.com/RimerSBC/release/tree/main/images">Firmware images</a>
+      <a href="https://github.com/orgs/RimerSBC/repositories">Source code</a>
+      <a href="https://github.com/RimerSBC/release">Release files</a>
+      <a href="https://hackaday.io/project/202450-rimer-sbc">Hackaday</a></div>
+  </div>
+</header>
+
+<!-- ============================================================ 1 COMMAND LINE -->
+<section class="chapter" id="line">
+  <div class="chapter-head"><div class="num">1</div><h2>The command line</h2><div class="sub">How rshell reads what you type</div></div>
+
+  <p class="opening">The <a href="index.html#shell">user manual</a> shows how to get around. This manual is the reference: every interface and every command, with the details I'd otherwise have to explain twice. The examples are typed on the board; output is copied from the screen.</p>
+
+  <h3 id="ln-iface">Interfaces and the prompt</h3>
+  <p>Commands live in interfaces. The prompt shows the active one. A name with a colon switches to it, and Rimer saves the choice in the EEPROM, so it's there again after power off:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">aio:</span>
+<span class="p">aio&gt;</span></pre>
+  <p>A name, a colon and a command runs that command once in that interface. The active interface doesn't change:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">aio:vbat</span>
+3.912
+<span class="p">sys&gt;</span></pre>
+  <p>Without a prefix the shell looks for the command in the active interface first, then in the built-in commands, then in the interfaces of the <a href="#bi-path">path</a>. The first match runs.</p>
+  <p>Two interfaces change their prompt to show their state: <code>dio:0&gt;</code> is the selected port, <code>I2C:2&gt;</code> is the mode and channel of <code>sio</code>.</p>
+
+  <h3 id="ln-params">Parameters</h3>
+  <p>Parameters follow the command, separated by spaces or commas - <code>dir 0 1</code> and <code>dir 0,1</code> are the same. Quotes keep a parameter together, spaces and commas included: <code>echo "1, 2, 3"</code> is one parameter.</p>
+  <p>Numbers can be written in decimal, in hex with <code>0x</code> or, where a command says so, in binary with <code>b</code>: <code>255</code>, <code>0xff</code>, <code>b11111111</code>. A leading <code>0</code> means octal, so write <code>8</code>, not <code>08</code>.</p>
+  <p>Names and keywords - colours, <code>on</code>/<code>off</code>, <code>SPI</code>/<code>UART</code>/<code>I2C</code> - can be shortened to the first letters, and they are case sensitive: <code>set:fg y</code> is yellow, <code>set:fg Y</code> bright yellow.</p>
+  <p>A line can be up to 127 characters long and a command takes up to 16 parameters.</p>
+  <div class="callout tip"><div>Not sure how a line gets split? <code>param</code> prints every parameter it got - see <a href="#bi-dbg">chapter 2</a>.</div></div>
+
+  <h3 id="ln-special">Special characters</h3>
+  <table>
+    <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+    <tr><td><code>iface:</code></td><td>make <code>iface</code> the active interface</td></tr>
+    <tr><td><code>iface:cmd</code></td><td>run <code>cmd</code> from <code>iface</code>, once</td></tr>
+    <tr><td><code>a; b</code></td><td>run <code>a</code>, then <code>b</code>. Each command finds its interface on its own</td></tr>
+    <tr><td><code>a &gt; b</code></td><td>pipe: what <code>a</code> prints is added to the end of <code>b</code>'s parameters</td></tr>
+    <tr><td><code>@line</code></td><td>run the whole line again and again until <b>BREAK</b> or an error</td></tr>
+    <tr><td><code># text</code></td><td>a comment, nothing runs. Handy in scripts</td></tr>
+    <tr><td><code>"text"</code></td><td>one parameter, spaces and commas kept</td></tr>
+  </table>
+
+  <h3 id="ln-pipe">Pipes</h3>
+  <p>A pipe takes the output of one command and hands it to the next as extra parameters, at the end. It splits the output the same way as a typed line, so a command printing three numbers gives the next one three parameters.</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">aio:vbat &gt; echo Battery:</span>
+Battery: 3.912
+<span class="p">sys&gt;</span><span class="u">sio:rx 0x76 0xfa 2 &gt; utl:dec</span>
+33152</pre>
+  <p>The second line reads two bytes from an I2C sensor and turns them into one number - more on that in <a href="#utl">chapter 5</a>. Pipes can be chained: <code>a &gt; b &gt; c</code>.</p>
+
+  <h3 id="ln-loop">Loops</h3>
+  <p>A line that starts with <code>@</code> runs until you press <b>BREAK</b> (<kbd>CS</kbd> + <kbd>SPACE</kbd>) or one of its commands fails. Put a delay in, or the screen scrolls faster than you can read:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">@aio:adc &gt; echo -u ADC:; utl:dly 250</span>
+ADC: 1.498</pre>
+  <p><code>echo -u</code> rewrites the same line, so the value stays in place. A loop can't be the startup line, see <a href="#bi-start">Startup</a>.</p>
+
+  <h3 id="ln-keys">Editing and history</h3>
+  <p>The line is edited with the cursor keys from the <a href="index.html#key-control">user manual</a>: left and right move, <kbd class="ss">SS</kbd> <kbd>0</kbd> is backspace, <kbd>CS</kbd> <kbd class="ss">SS</kbd> <kbd>0</kbd> deletes under the cursor, Home and End jump. Up and down go through the last 8 lines you typed. <b>ESC</b> or <b>BREAK</b> throws the line away.</p>
+  <p>The <b>POWER</b> button works at the prompt: hold it for a second and the board turns off, the same as <code>sys:off</code>. The shell checks it only while it waits for a command line.</p>
+
+  <h3 id="ln-err">Errors</h3>
+  <p>A command that fails prints a message starting with <code>E:</code> and the rest of the line is skipped. A loop stops.</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">ls</span>
+E: Invalid command "ls"
+<span class="p">sys&gt;</span><span class="u">xx:ls</span>
+E: Unknown interface: xx</pre>
+  <p>All the messages are listed in <a href="#errors">appendix B</a>.</p>
+</section>
+
+<!-- ============================================================ 2 BUILT-IN -->
+<section class="chapter" id="builtin">
+  <div class="chapter-head"><div class="num">2</div><h2>Built-in commands</h2><div class="sub">The "/" interface - always there</div></div>
+
+  <p class="opening">The built-in commands belong to the shell itself, not to an interface. They work whatever the prompt says. If the active interface has a command with the same name, the interface wins.</p>
+
+  <h3 id="bi-help">help, ver, iface, cls</h3>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>help</code>, <code>?</code></td><td>lists the commands of the active interface</td></tr>
+    <tr><td><code>help name</code></td><td>lists the commands of interface <code>name</code>. Any other word lists the built-in commands: <code>help /</code></td></tr>
+    <tr><td><code>ver</code></td><td>shell and firmware version</td></tr>
+    <tr><td><code>iface</code></td><td>all interfaces with a short description</td></tr>
+    <tr><td><code>cls</code></td><td>clears the screen</td></tr>
+  </table>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">ver</span>
+Rimer shell v0.72
+-- Rimer App V0.80</pre>
+
+  <h3 id="bi-echo">echo</h3>
+  <p><code>echo</code> prints its parameters separated by spaces. With an option as the first parameter it controls where the cursor ends up, which is what makes small status displays possible:</p>
+  <table>
+    <thead><tr><th>Option</th><th>Prints, then</th></tr></thead>
+    <tr><td>none</td><td>new line</td></tr>
+    <tr><td><code>-e</code></td><td>stays at the end of the line - the next output continues it</td></tr>
+    <tr><td><code>-h</code></td><td>goes back to the start of the line - the next output overwrites it</td></tr>
+    <tr><td><code>-c</code></td><td>clears the line first, then prints and goes to a new line</td></tr>
+    <tr><td><code>-u</code></td><td>clears the line, prints, stays on the same line - for values that update</td></tr>
+  </table>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">@aio:vbat &gt; echo -e "Bat:"; aio:adc &gt; echo -h " In:"; utl:dly 500</span>
+Bat: 3.912 In: 1.498</pre>
+  <p>The first <code>echo</code> leaves the cursor at the end, the second one adds to the line and sends the cursor back to its start, so the next round writes over it.</p>
+
+  <h3 id="bi-path">path</h3>
+  <p>The path is your list of interfaces that are searched without a prefix. It's saved in the EEPROM (<code>.path.list</code>).</p>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>path</code></td><td>shows the list</td></tr>
+    <tr><td><code>path -a sd aio</code></td><td>adds interfaces</td></tr>
+    <tr><td><code>path -d aio</code></td><td>removes interfaces</td></tr>
+    <tr><td><code>path -d *</code></td><td>clears the list, after a <code>y/n</code> question</td></tr>
+  </table>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">path -a sd</span>
+Saved: sd
+Path updated.
+<span class="p">sys&gt;</span><span class="u">cat -n3 boot.rs</span></pre>
+  <p>Two interfaces in the path with the same command can't both be reached without a prefix - <code>sd</code> and <code>eep</code> both have <code>ls</code> and <code>rm</code>. Keep only one of them in the path and use the prefix for the other.</p>
+
+  <h3 id="bi-rs">rs - scripts</h3>
+  <p><code>rs name</code> runs a text file from the SD card, line by line, as if you typed it. Everything works in a script: interfaces, pipes, loops, comments. An error stops the script.</p>
+<pre class="file"># ports.rs - power up SPORT0 and show its pins
+dio:chan 0
+dio:pwr on
+utl:dly 100
+dio:pin &gt; echo Pins:</pre>
+<p><code>rs ports.rs</code> prints <code>Pins:</code> and the mask of what the six pins read.</p>
+  <p>A script can run another script; when that one ends, the first carries on. A script that tries to run itself, directly or through another one, is refused with <code>Recursive script detected!</code>.</p>
+  <p><b>BREAK</b> stops the script.</p>
+
+  <h3 id="bi-start">Startup</h3>
+  <p>The startup line runs once after power on or reset. Set it with <a href="#set"><code>set:startup</code></a>. It's an ordinary command line, so it can be several commands with <code>;</code> or a script:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">set:startup "rs boot.rs"</span>
+rs boot.rs</pre>
+  <p>Two rules:</p>
+  <ul>
+    <li>a line with <code>@</code> in it is never run at startup. A loop there would leave you without a prompt;</li>
+    <li>hold <b>BREAK</b> while the board starts and the startup line is skipped. Use it when the startup script hangs.</li>
+  </ul>
+
+  <h3 id="bi-dbg">param, enum, eefrmt</h3>
+  <p>Three commands I left in for testing. They are useful, but not for everyday work.</p>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>param ...</code></td><td>prints how many parameters it got and each of them. Good for checking quotes and pipes</td></tr>
+    <tr><td><code>enum</code></td><td>tests name matching against the colour list</td></tr>
+    <tr><td><code>eefrmt</code></td><td>formats the EEPROM after a <code>y/n</code> question. All settings go back to defaults</td></tr>
+  </table>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">param a "b c",d</span>
+Param count: 3
+[0]: a
+[1]: b c
+[2]: d</pre>
+</section>
+
+<!-- ============================================================ 3 RED -->
+<section class="chapter" id="red">
+  <div class="chapter-head"><div class="num">3</div><h2>red - the text editor</h2><div class="sub">Write scripts and programs on the board</div></div>
+
+  <p class="opening"><code>red</code> is a small full-screen editor for files on the SD card. It's enough for scripts, BASIC programs and notes, and it means you don't have to pull the card out for every change.</p>
+
+  <p><code>red name</code> opens a file. If there's no such file, you start with an empty one and it gets that name when you save. <code>red</code> alone starts an empty file called <code>noname</code>.</p>
+  <p>The bottom line is the status bar: the column, the line number and the file name.</p>
+
+  <table>
+    <thead><tr><th>Keys</th><th>What they do</th></tr></thead>
+    <tr><td>cursor keys</td><td>move; up and down keep the column</td></tr>
+    <tr><td><kbd>CS</kbd> <kbd class="ss">SS</kbd> <kbd>5</kbd> / <kbd>8</kbd></td><td>start / end of the line</td></tr>
+    <tr><td><kbd>CS</kbd> <kbd class="ss">SS</kbd> <kbd>7</kbd> / <kbd>6</kbd></td><td>page up / page down</td></tr>
+    <tr><td><kbd class="ss">SS</kbd> <kbd>0</kbd></td><td>backspace</td></tr>
+    <tr><td><kbd>CS</kbd> <kbd class="ss">SS</kbd> <kbd>0</kbd></td><td>delete under the cursor</td></tr>
+    <tr><td><kbd>CS</kbd> <kbd class="ss">SS</kbd> <kbd>S</kbd></td><td>save (Ctrl+S)</td></tr>
+    <tr><td><kbd>CS</kbd> <kbd class="ss">SS</kbd> <kbd>A</kbd></td><td>save as - asks for a new name (Ctrl+A)</td></tr>
+    <tr><td><b>BREAK</b></td><td>leave. If the text changed: <code>Save file? [Y]es [N]o [C]ancel</code></td></tr>
+  </table>
+
+  <p>The editor saves into a temporary file, <code>name.$$$</code>, and renames it only when the write went well. If the card is pulled out in the middle, the old file is still there. If you ever find a <code>.$$$</code> file on the card, that's the last text that didn't make it.</p>
+  <div class="callout warn"><div>File names are up to 15 characters, and the whole file has to fit in memory: 63 KB at most, and only as much as <code>mem:mf</code> shows free. Files are opened and saved in the current SD directory.</div></div>
+</section>
+
+<!-- ============================================================ 4 SYS -->
+<section class="chapter" id="sys">
+  <div class="chapter-head"><div class="num">4</div><h2>sys - system</h2><div class="sub">Reboot and power off</div></div>
+
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>reboot</code></td><td>prints four dots and restarts the board. The startup line runs again</td></tr>
+    <tr><td><code>off</code></td><td>turns the board off. <b>RESET</b> turns it on again</td></tr>
+  </table>
+  <p>Holding <b>POWER</b> for a second at the prompt does the same as <code>off</code>.</p>
+</section>
+
+<!-- ============================================================ 5 UTL -->
+<section class="chapter" id="utl">
+  <div class="chapter-head"><div class="num">5</div><h2>utl - utilities</h2><div class="sub">Numbers and delays</div></div>
+
+  <p class="opening">Small helpers for the command line. They are most useful with pipes: the IO commands print bytes, and <code>dec</code> and <code>hex</code> turn them into something readable.</p>
+
+  <h3 id="utl-hex">hex</h3>
+  <p><code>hex [-b|-w|-d] values...</code> prints the values in hex. Without an option the width follows the value: two digits up to 255, four up to 65535, eight above. <code>-b</code>, <code>-w</code> and <code>-d</code> force byte, word or double word and cut what doesn't fit.</p>
+<pre class="term"><span class="p">utl&gt;</span><span class="u">hex 10 255 4096 70000</span>
+0A FF 1000 00011170
+<span class="p">utl&gt;</span><span class="u">hex -b 300</span>
+2C</pre>
+
+  <h3 id="utl-dec">dec</h3>
+  <p><code>dec [options] bytes...</code> builds one number from up to four bytes and prints it in decimal. The first byte is the most significant one. One byte makes a byte, two a word, three or four a double word.</p>
+  <table>
+    <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+    <tr><td><code>-m</code></td><td>the first byte is the least significant (little endian)</td></tr>
+    <tr><td><code>-s</code></td><td>signed</td></tr>
+    <tr><td><code>-b</code>, <code>-w</code>, <code>-d</code></td><td>force the size</td></tr>
+    <tr><td><code>-f</code></td><td>the four bytes are an IEEE 754 float</td></tr>
+  </table>
+  <p>Options go together in the first parameter: <code>-ms</code>.</p>
+<pre class="term"><span class="p">utl&gt;</span><span class="u">dec 0x01 0x2c</span>
+300
+<span class="p">utl&gt;</span><span class="u">dec -m 0x2c 0x01</span>
+300
+<span class="p">utl&gt;</span><span class="u">dec -s 0xff</span>
+-1
+<span class="p">utl&gt;</span><span class="u">dec -s 0xff 0x38</span>
+-200</pre>
+  <div class="callout tip"><div>A first parameter starting with <code>-</code> is always read as options, so <code>dec</code> can't take a negative number first. It doesn't need to - it takes bytes.</div></div>
+
+  <h3 id="utl-dly">dly</h3>
+  <p><code>dly ms</code> waits. Use it in loops and scripts: <code>utl:dly 1000</code> is one second.</p>
+</section>
+
+<!-- ============================================================ 6 SET -->
+<section class="chapter" id="set">
+  <div class="chapter-head"><div class="num">6</div><h2>set - settings</h2><div class="sub">Saved in the EEPROM as soon as you change them</div></div>
+
+  <p class="opening">Every <code>set</code> command saves to <code>.rimer.conf</code> in the EEPROM straight away. There's no separate save. If the file is damaged, Rimer starts with the defaults and writes a new one.</p>
+
+  <table>
+    <thead><tr><th>Command</th><th>Range</th><th>Default</th><th>Notes</th></tr></thead>
+    <tr><td><code>fg colour</code></td><td>name or 0-15</td><td>green</td><td>text colour</td></tr>
+    <tr><td><code>bg colour</code></td><td>name or 0-15</td><td>black</td><td>background colour</td></tr>
+    <tr><td><code>bright [n]</code></td><td>1-100 %</td><td>60</td><td>display backlight. Without a value prints the current one</td></tr>
+    <tr><td><code>font n</code></td><td>0-4</td><td>0</td><td>see the <a href="index.html#settings">font table</a></td></tr>
+    <tr><td><code>vol n</code></td><td>0-100 %</td><td>50</td><td>beep and sound volume, prints <code>Volume: n%</code></td></tr>
+    <tr><td><code>startup ["line"]</code></td><td>up to 127 chars</td><td>none</td><td>the line run after power on. Without a value prints it, or <code>None</code></td></tr>
+  </table>
+
+  <h3 id="set-colour">Colours</h3>
+  <table>
+    <thead><tr><th>0-7</th><th>8-15</th></tr></thead>
+    <tr><td><code>black blue red magenta green cyan yellow white</code></td><td><code>gray BLUE RED MAGENTA GREEN CYAN YELLOW WHITE</code></td></tr>
+  </table>
+  <p>The capital names are the bright versions. The first letters are enough, and case matters: <code>b</code> and <code>bl</code> are black (it comes first in the list), <code>blu</code> is blue, <code>B</code> bright blue.</p>
+  <p>If you set the text the same colour as the background, the other colour is moved by 8 - you can't make the text invisible by mistake.</p>
+
+  <h3 id="set-startup">The startup line</h3>
+  <p><code>startup</code> takes one parameter, so put the line in quotes when it has spaces, commas or <code>;</code>:</p>
+<pre class="term"><span class="p">set&gt;</span><span class="u">startup "set:fg g; ver"</span>
+set:fg g; ver
+<span class="p">set&gt;</span><span class="u">startup ""</span>
+None</pre>
+  <p>The empty quotes clear it. See <a href="#bi-start">Startup</a> for the rules.</p>
+</section>
+
+<!-- ============================================================ 7 AIO -->
+<section class="chapter" id="aio">
+  <div class="chapter-head"><div class="num">7</div><h2>aio - analog IO</h2><div class="sub">The analog jack, battery and IO voltage, the beeper</div></div>
+
+  <p class="opening">The 3.5 mm jack carries one analog input and one analog output. Both work from 0 to 3.0 V - the reference voltage of the converters.</p>
+
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>adc</code></td><td>reads the analog input, in volts. 8 samples averaged</td></tr>
+    <tr><td><code>dac [volts]</code></td><td>sets the analog output, 12 bit. Without a value prints the current one</td></tr>
+    <tr><td><code>vbat</code></td><td>battery voltage</td></tr>
+    <tr><td><code>vio</code></td><td>IO supply voltage</td></tr>
+    <tr><td><code>beep</code></td><td>half a second of tone at the <code>set:vol</code> volume</td></tr>
+  </table>
+<pre class="term"><span class="p">aio&gt;</span><span class="u">dac 1.5</span>
+1.500
+<span class="p">aio&gt;</span><span class="u">adc</span>
+1.498</pre>
+  <p>Readings are printed in volts with three decimals. A <code>dac</code> value above 3.0 V is set to the maximum.</p>
+  <div class="callout warn"><div>Keep the input between 0 and 3.0 V. Use a divider for anything higher.</div></div>
+
+  <p>A one-line voltmeter:</p>
+<pre class="term"><span class="p">sys&gt;</span><span class="u">@aio:adc &gt; echo -u "Input, V:"; utl:dly 200</span>
+Input, V: 0.742</pre>
+</section>
+
+<!-- ============================================================ 8 DIO -->
+<section class="chapter" id="dio">
+  <div class="chapter-head"><div class="num">8</div><h2>dio - digital IO</h2><div class="sub">The six signal pins of SPORT0 and SPORT1</div></div>
+
+  <p class="opening"><code>dio</code> uses the SPORT pins as plain inputs and outputs. Each port has six: PAD0-PAD3 are pins 0-3, WO0 and WO1 are pins 4 and 5. The pinout is in the <a href="index.html#pinout">user manual</a>.</p>
+
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>chan [n]</code></td><td>selects the port: 0 = SPORT0, 1 = SPORT1, 2 = COMM. Without a value prints it</td></tr>
+    <tr><td><code>pwr [chan] [on|off]</code></td><td>switches the 3.3 V on the port's connector. Without a value prints <code>ON</code> or <code>OFF</code></td></tr>
+    <tr><td><code>dir [pin [val [chan]]]</code></td><td>pin direction: 1 = output, 0 = input. Prints the direction mask</td></tr>
+    <tr><td><code>pin [pin [val [chan]]]</code></td><td>sets an output. Without parameters reads all six pins. Prints the pin mask</td></tr>
+    <tr><td><code>pull [pin [val [chan]]]</code></td><td>input pull resistor: 1 = up, 0 = down</td></tr>
+    <tr><td><code>save</code></td><td>saves the port setup to <code>.io.conf</code></td></tr>
+  </table>
+
+  <h3 id="dio-mask">One pin or all six</h3>
+  <p>A pin number from 0 to 5 changes that pin only. A pin number of 6 or more means "the whole port" and the value is a 6-bit mask, bit 0 for pin 0. The mask can be written in binary with a <code>b</code> in front:</p>
+<pre class="term"><span class="p">dio:0&gt;</span><span class="u">dir 6 b000011</span>       <span class="c"># pins 0 and 1 outputs, the rest inputs</span>
+0x03
+<span class="p">dio:0&gt;</span><span class="u">pin 6 b000010</span>       <span class="c"># pin 1 high, pin 0 low</span>
+0x02</pre>
+  <p>The value is optional and defaults to 0: <code>pin 3</code> sets pin 3 low, <code>dir 3</code> makes it an input. The last parameter picks the port without changing <code>chan</code>.</p>
+  <p>Every command prints the result as a hex mask. <code>pin</code> prints what the pins read, outputs included, so you see what is really on the connector.</p>
+
+  <h3 id="dio-power">Port power</h3>
+  <p>The 3.3 V pin of each connector has its own switch. The ports start with it off. <code>pwr</code> on the selected port, or name the port first:</p>
+<pre class="term"><span class="p">dio:0&gt;</span><span class="u">pwr on</span>
+<span class="p">dio:0&gt;</span><span class="u">pwr 2 on</span>           <span class="c"># COMM</span>
+<span class="p">dio:0&gt;</span><span class="u">pwr</span>
+ON</pre>
+  <p><code>chan 2</code> is there for <code>pwr</code>: COMM has no free IO pins, only the serial lines.</p>
+
+  <h3 id="dio-ex">Example: a LED and a button</h3>
+  <p>A LED with a resistor from pin 0 to GND. A button from pin 1 to GND, with a 10k resistor from pin 1 to the port's 3.3 V:</p>
+<pre class="file"># led.rs - LED on, then watch the button
+dio:chan 0
+dio:pwr on
+dio:dir 0 1
+dio:pin 0 1
+@dio:pin &gt; echo -u Pins:; utl:dly 100</pre>
+  <p>The loop shows the pin mask: <code>0x03</code> with the button up, <code>0x01</code> pressed.</p>
+
+  <h3 id="dio-save">What save keeps</h3>
+  <p><code>save</code> writes the selected <code>dio</code> and <code>sio</code> channels, the <code>sio</code> modes and bit rates and the pin setup to the EEPROM. At power on the ports start unpowered with all pins as inputs; the serial modes are restored.</p>
+</section>
+
+<!-- ============================================================ 9 SIO -->
+<section class="chapter" id="sio">
+  <div class="chapter-head"><div class="num">9</div><h2>sio - serial IO</h2><div class="sub">SPI, UART and I2C on SPORT0, SPORT1 and COMM</div></div>
+
+  <p class="opening">Every port has a SERCOM behind it, so each can talk SPI, UART or I2C. COMM can't do SPI - it has only two signal pins. The prompt shows the mode and the channel: <code>UART:2&gt;</code>.</p>
+
+  <h3 id="sio-setup">Channel, mode, bit rate</h3>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>chan [n]</code></td><td>selects the channel: 0 = SPORT0, 1 = SPORT1, 2 = COMM</td></tr>
+    <tr><td><code>pwr [chan] [on|off]</code></td><td>port power, the same as <code>dio:pwr</code></td></tr>
+    <tr><td><code>mode [chan] [m]</code></td><td>sets the mode: <code>OFF</code>, <code>SPI</code>, <code>UART</code>, <code>I2C</code> or 0-3. Without a value prints channel, mode and bit rate</td></tr>
+    <tr><td><code>baud [chan] [rate]</code></td><td>sets the bit rate. Without a value prints it</td></tr>
+    <tr><td><code>tx ...</code></td><td>sends</td></tr>
+    <tr><td><code>rx ...</code></td><td>receives</td></tr>
+    <tr><td><code>scan</code></td><td>lists the devices on the I2C bus</td></tr>
+  </table>
+  <p>Set the mode first, then the bit rate - <code>baud</code> on a channel that is off is ignored. Modes are capitals: <code>mode U</code>, <code>mode I</code>.</p>
+<pre class="term"><span class="p">SIO:0&gt;</span><span class="u">chan 2</span>
+<span class="p">SIO:2&gt;</span><span class="u">mode UART</span>
+<span class="p">UART:2&gt;</span><span class="u">baud 115200</span>
+<span class="p">UART:2&gt;</span><span class="u">mode</span>
+  Chan: 2
+  Mode: UART
+  Baud: 115200</pre>
+  <p>Switching a channel to a mode connects its pins to the SERCOM; <code>OFF</code> gives them back to <code>dio</code>.</p>
+
+  <table>
+    <thead><tr><th>Mode</th><th>PAD0</th><th>PAD1</th><th>PAD2</th><th>PAD3</th><th>Bit rate</th></tr></thead>
+    <tr><td>SPI</td><td>MOSI</td><td>SCK</td><td>SS</td><td>MISO</td><td>up to 6 MHz</td></tr>
+    <tr><td>UART</td><td>TX</td><td>RX</td><td></td><td></td><td>any standard rate</td></tr>
+    <tr><td>I2C</td><td>SDA</td><td>SCL</td><td></td><td></td><td>100 k, 400 k or 1 M</td></tr>
+  </table>
+  <p>On COMM, TX/SDA is pin 1 and RX/SCL pin 2.</p>
+
+  <h3 id="sio-spi">SPI</h3>
+  <p>Rimer is the master, SPI mode 3, MSB first. SS (PAD2) is driven by the hardware. <code>tx</code> sends bytes and prints what came back at the same time - SPI always does both:</p>
+<pre class="term"><span class="p">SPI:0&gt;</span><span class="u">tx 0x9f 0 0 0</span>
+0xff 0xef 0x40 0x18</pre>
+  <p>That's the ID command of a W25Q128 SPI flash: the first byte back is junk, the next three are the ID. <code>rx size [fill]</code> only reads: it clocks out <code>size</code> bytes of <code>fill</code> (0xFF if not given) and prints what it received.</p>
+
+  <h3 id="sio-uart">UART</h3>
+  <p>8 data bits, no parity, 1 stop bit. <code>tx</code> sends each parameter: one that starts with a digit is a byte, anything else is sent as text. No line ending is added - send it yourself:</p>
+<pre class="term"><span class="p">UART:2&gt;</span><span class="u">tx "AT" 13 10</span>
+<span class="p">UART:2&gt;</span><span class="u">rx</span>
+OK</pre>
+  <p>Received characters wait in a 32-byte buffer until <code>rx</code> prints them. Anything after the 32nd is lost, so read often:</p>
+<pre class="term"><span class="p">UART:2&gt;</span><span class="u">@rx; utl:dly 50</span></pre>
+  <p>That's a simple terminal for watching a GPS module or a second board. <b>BREAK</b> stops it.</p>
+
+  <h3 id="sio-i2c">I2C</h3>
+  <p>Rimer is the master. Addresses are 7-bit, as datasheets give them. COMM has 4k7 pull-ups on the board; on the SPORTs your module has to bring them.</p>
+  <p><code>scan</code> asks every address and lists the ones that answer:</p>
+<pre class="term"><span class="p">I2C:2&gt;</span><span class="u">scan</span>
+0x76</pre>
+  <p><code>tx addr bytes...</code> writes. Usually the first byte is a register number:</p>
+<pre class="term"><span class="p">I2C:2&gt;</span><span class="u">tx 0x76 0xf4 0x27</span>
+2 bytes sent.</pre>
+  <p><code>rx</code> reads up to 32 bytes, in three forms:</p>
+  <table>
+    <thead><tr><th>Command</th><th>Reads</th></tr></thead>
+    <tr><td><code>rx addr size</code></td><td><code>size</code> bytes straight away, no register</td></tr>
+    <tr><td><code>rx addr reg size</code></td><td><code>size</code> bytes from register <code>reg</code></td></tr>
+    <tr><td><code>rx addr regLo regHi size</code></td><td>from a 16-bit register address - EEPROMs and some sensors</td></tr>
+  </table>
+<pre class="term"><span class="p">I2C:2&gt;</span><span class="u">rx 0x76 0xd0 1</span>          <span class="c"># BME280 chip ID</span>
+0x60
+<span class="p">I2C:2&gt;</span><span class="u">rx 0x76 0xfa 2 &gt; utl:dec</span>  <span class="c"># raw temperature, upper 16 bits</span>
+33152</pre>
+  <p>A device that doesn't answer gives <code>E:I2C error[n]</code>:</p>
+  <table>
+    <thead><tr><th>n</th><th>Meaning</th></tr></thead>
+    <tr><td>1</td><td>no device at the address</td></tr>
+    <tr><td>2</td><td>no acknowledge from the device</td></tr>
+    <tr><td>3</td><td>bus error - check the wiring and the pull-ups</td></tr>
+    <tr><td>4, 5</td><td>SCL or SDA held low</td></tr>
+    <tr><td>6</td><td>wrong parameter</td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ 10 SD -->
+<section class="chapter" id="sd">
+  <div class="chapter-head"><div class="num">10</div><h2>sd - SD card</h2><div class="sub">FAT files and directories</div></div>
+
+  <p class="opening">The SD card is FAT formatted and holds your scripts, programs and games.</p>
+
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>ls [-s] [-h] [mask]</code></td><td>lists the current directory. <code>-s</code> adds sizes, <code>-h</code> shows hidden files (names starting with a dot). Directories are shown in brackets</td></tr>
+    <tr><td><code>cd dir</code></td><td>changes directory. <code>cd ..</code> goes up, <code>cd /</code> to the root</td></tr>
+    <tr><td><code>pwd</code></td><td>prints the current directory</td></tr>
+    <tr><td><code>cat [-v] [-nN] file</code></td><td>prints a text file. <code>-nN</code> stops after N lines, <code>-v</code> shows other bytes as <code>#code</code></td></tr>
+    <tr><td><code>rm name</code></td><td>deletes a file after a <code>y/n</code> question</td></tr>
+    <tr><td><code>rm mask</code></td><td>with a <code>*</code> in the name: deletes every match, <b>without asking</b></td></tr>
+    <tr><td><code>sdi</code></td><td>card information</td></tr>
+    <tr><td><code>sdrd block [count]</code></td><td>hex dump of raw 512-byte blocks</td></tr>
+  </table>
+<pre class="term"><span class="p">sd&gt;</span><span class="u">ls -s *.rs</span>
+212 test.rs
+96 ports.rs
+<span class="p">sd&gt;</span><span class="u">cat -n2 ports.rs</span>
+# ports.rs - power up SPORT0 and show the IO voltage
+dio:chan 0</pre>
+  <p>The mask works like on a PC: <code>*</code> any characters, <code>?</code> one character. Options go first and can be combined: <code>ls -sh</code>.</p>
+  <p>When a listing or a file is longer than the screen, it stops with <code>scroll(y/n)?</code>. <kbd>Y</kbd> shows the next page, any other key stops.</p>
+  <div class="callout warn"><div><code>rm *</code> empties the directory with no question. Think twice before pressing <kbd>ENTER</kbd>.</div></div>
+  <p>The current directory is where <code>rs</code> and <code>red</code> look for files.</p>
+</section>
+
+<!-- ============================================================ 11 EEP -->
+<section class="chapter" id="eep">
+  <div class="chapter-head"><div class="num">11</div><h2>eep - EEPROM files</h2><div class="sub">LLFS on the 64 KB EEPROM</div></div>
+
+  <p class="opening">The EEPROM keeps the system files: settings, port setup and the path. It has its own little file system, LLFS, described in the <a href="index.html#eeprom">user manual</a>. You normally don't need these commands; they are here for when something goes wrong.</p>
+
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>ls [mask]</code></td><td>lists files with their sizes</td></tr>
+    <tr><td><code>df</code></td><td>free space in bytes</td></tr>
+    <tr><td><code>touch name</code></td><td>creates an empty file</td></tr>
+    <tr><td><code>rm name</code></td><td>deletes a file - no question</td></tr>
+    <tr><td><code>format</code></td><td>formats the EEPROM - no question</td></tr>
+  </table>
+<p><code>ls</code> prints one file per line, size first. On a working board there are three: <code>.rimer.conf</code>, <code>.io.conf</code> and <code>.path.list</code>.</p>
+  <p>Deleting a system file resets that part to defaults at the next boot: remove <code>.io.conf</code> and the port setup is gone, remove <code>.rimer.conf</code> and colours, font and startup line are back to new. <code>format</code> does it all at once.</p>
+  <div class="callout warn"><div>Unlike <code>eefrmt</code>, <code>eep:format</code> doesn't ask.</div></div>
+</section>
+
+<!-- ============================================================ 12 MEM -->
+<section class="chapter" id="mem">
+  <div class="chapter-head"><div class="num">12</div><h2>mem - memory</h2><div class="sub">Raw EEPROM bytes and the heap</div></div>
+
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tr><td><code>eer [addr [count]]</code></td><td>hex dump of EEPROM bytes, 8 per line. Defaults: address 0, one byte</td></tr>
+    <tr><td><code>eew addr bytes...</code></td><td>writes up to 8 bytes to the EEPROM and prints them</td></tr>
+    <tr><td><code>mf</code></td><td>heap memory: total, used and free</td></tr>
+    <tr><td><code>mt</code></td><td>memory allocation test</td></tr>
+  </table>
+<p><code>mf</code> prints three lines: <code>Total</code>, <code>Used</code> and <code>Free</code>, in bytes.</p>
+  <p><code>mf</code> is the one to remember: it tells you how much room is left for a BASIC program or an edited file.</p>
+  <div class="callout warn"><div><code>eew</code> writes under the file system. A wrong address damages LLFS, and the next boot formats the EEPROM. <code>mt</code> is a test for me: it takes ten small blocks of memory and doesn't give them back until reset.</div></div>
+</section>
+
+<!-- ============================================================ 13 OTHERS -->
+<section class="chapter" id="others">
+  <div class="chapter-head"><div class="num">13</div><h2>bas and zx</h2><div class="sub">They have their own manuals</div></div>
+
+  <p class="opening">Two interfaces are big enough for a manual of their own.</p>
+  <ul>
+    <li><code>bas</code> - the BASIC-D interpreter: <a href="basic.html">BASIC-D manual</a>. BASIC can run shell commands itself with <code>sys</code>.</li>
+    <li><code>zx</code> - the ZX Spectrum 48K emulator: <a href="zx.html">ZX Spectrum manual</a>.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ A REF -->
+<section class="chapter appendix" id="ref">
+  <div class="chapter-head"><div class="num">A</div><h2>Command index</h2><div class="sub">Every command in one place</div></div>
+
+  <div class="ref"><header><code>/</code><span>built-in</span></header><table>
+    <tr><td><code>help [iface]</code>, <code>?</code></td><td>list commands</td></tr>
+    <tr><td><code>ver</code></td><td>versions</td></tr>
+    <tr><td><code>iface</code></td><td>list interfaces</td></tr>
+    <tr><td><code>echo [-e|-h|-c|-u] text</code></td><td>print</td></tr>
+    <tr><td><code>path [-a|-d] [ifaces|*]</code></td><td>interface search path</td></tr>
+    <tr><td><code>cls</code></td><td>clear the screen</td></tr>
+    <tr><td><code>rs file</code></td><td>run a script</td></tr>
+    <tr><td><code>red [file]</code></td><td>text editor</td></tr>
+    <tr><td><code>param</code>, <code>enum</code>, <code>eefrmt</code></td><td>test commands</td></tr>
+  </table></div>
+  <div class="ref"><header><code>sys</code><span>system</span></header><table>
+    <tr><td><code>reboot</code></td><td>restart</td></tr>
+    <tr><td><code>off</code></td><td>power off</td></tr>
+  </table></div>
+  <div class="ref"><header><code>utl</code><span>utilities</span></header><table>
+    <tr><td><code>hex [-b|-w|-d] values</code></td><td>print in hex</td></tr>
+    <tr><td><code>dec [-m -s -b -w -d -f] bytes</code></td><td>bytes to a number</td></tr>
+    <tr><td><code>dly ms</code></td><td>wait</td></tr>
+  </table></div>
+  <div class="ref"><header><code>set</code><span>settings</span></header><table>
+    <tr><td><code>fg</code>, <code>bg colour</code></td><td>text colours</td></tr>
+    <tr><td><code>bright [1-100]</code></td><td>backlight</td></tr>
+    <tr><td><code>font 0-4</code></td><td>font</td></tr>
+    <tr><td><code>vol 0-100</code></td><td>volume</td></tr>
+    <tr><td><code>startup ["line"]</code></td><td>startup line</td></tr>
+  </table></div>
+  <div class="ref"><header><code>aio</code><span>analog</span></header><table>
+    <tr><td><code>adc</code></td><td>analog input</td></tr>
+    <tr><td><code>dac [volts]</code></td><td>analog output</td></tr>
+    <tr><td><code>vbat</code>, <code>vio</code></td><td>battery, IO supply</td></tr>
+    <tr><td><code>beep</code></td><td>tone</td></tr>
+  </table></div>
+  <div class="ref"><header><code>dio</code><span>digital</span></header><table>
+    <tr><td><code>chan [0-2]</code></td><td>select port</td></tr>
+    <tr><td><code>pwr [chan] [on|off]</code></td><td>port power</td></tr>
+    <tr><td><code>dir [pin [val [chan]]]</code></td><td>directions</td></tr>
+    <tr><td><code>pin [pin [val [chan]]]</code></td><td>outputs / read</td></tr>
+    <tr><td><code>pull [pin [val [chan]]]</code></td><td>pull resistors</td></tr>
+    <tr><td><code>save</code></td><td>save port setup</td></tr>
+  </table></div>
+  <div class="ref"><header><code>sio</code><span>serial</span></header><table>
+    <tr><td><code>chan [0-2]</code></td><td>select channel</td></tr>
+    <tr><td><code>pwr [chan] [on|off]</code></td><td>port power</td></tr>
+    <tr><td><code>mode [chan] [OFF|SPI|UART|I2C]</code></td><td>mode</td></tr>
+    <tr><td><code>baud [chan] [rate]</code></td><td>bit rate</td></tr>
+    <tr><td><code>tx ...</code></td><td>send</td></tr>
+    <tr><td><code>rx ...</code></td><td>receive</td></tr>
+    <tr><td><code>scan</code></td><td>I2C bus scan</td></tr>
+  </table></div>
+  <div class="ref"><header><code>sd</code><span>SD card</span></header><table>
+    <tr><td><code>ls [-s] [-h] [mask]</code></td><td>list</td></tr>
+    <tr><td><code>cd dir</code>, <code>pwd</code></td><td>directories</td></tr>
+    <tr><td><code>cat [-v] [-nN] file</code></td><td>print a file</td></tr>
+    <tr><td><code>rm name|mask</code></td><td>delete</td></tr>
+    <tr><td><code>sdi</code>, <code>sdrd block [count]</code></td><td>card info, raw blocks</td></tr>
+  </table></div>
+  <div class="ref"><header><code>eep</code><span>EEPROM files</span></header><table>
+    <tr><td><code>ls [mask]</code>, <code>df</code></td><td>list, free space</td></tr>
+    <tr><td><code>touch</code>, <code>rm name</code></td><td>create, delete</td></tr>
+    <tr><td><code>format</code></td><td>format</td></tr>
+  </table></div>
+  <div class="ref"><header><code>mem</code><span>memory</span></header><table>
+    <tr><td><code>eer [addr [count]]</code></td><td>read EEPROM</td></tr>
+    <tr><td><code>eew addr bytes</code></td><td>write EEPROM</td></tr>
+    <tr><td><code>mf</code></td><td>free heap</td></tr>
+    <tr><td><code>mt</code></td><td>allocation test</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ B ERRORS -->
+<section class="chapter appendix" id="errors">
+  <div class="chapter-head"><div class="num">B</div><h2>Error messages</h2><div class="sub">What the E: lines mean</div></div>
+
+  <table>
+    <thead><tr><th>Message</th><th>Where</th><th>Meaning</th></tr></thead>
+    <tr><td><code>Invalid command "x"</code></td><td>shell</td><td>not in the active interface, the built-ins or the path</td></tr>
+    <tr><td><code>Unknown interface: x</code></td><td>shell</td><td>no interface with that name</td></tr>
+    <tr><td><code>Missing parameter!</code></td><td>any</td><td>the command needs more parameters</td></tr>
+    <tr><td><code>Too many params!</code></td><td>any</td><td>more parameters than the command takes</td></tr>
+    <tr><td><code>Out of memory!</code></td><td>any</td><td>the heap is full - check with <code>mem:mf</code></td></tr>
+    <tr><td><code>File name missing!</code></td><td><code>rs</code></td><td>no script name</td></tr>
+    <tr><td><code>Can't open script!</code></td><td><code>rs</code></td><td>no such file in the current directory</td></tr>
+    <tr><td><code>Recursive script detected!</code></td><td><code>rs</code></td><td>a script calls itself</td></tr>
+    <tr><td><code>Invalid parameters: ...</code></td><td><code>path</code></td><td>the option isn't <code>-a</code> or <code>-d</code></td></tr>
+    <tr><td><code>can't read volume!</code></td><td><code>sd:ls</code></td><td>no card or not FAT</td></tr>
+    <tr><td><code>No SD card!</code>, <code>Card is busy!</code></td><td><code>sd:sdrd</code></td><td>no card / the card is in use</td></tr>
+    <tr><td><code>Missing directory name!</code></td><td><code>sd:cd</code></td><td><code>cd</code> without a name</td></tr>
+    <tr><td><code>Change directory failed!</code></td><td><code>sd:cd</code></td><td>no such directory</td></tr>
+    <tr><td><code>Failed to read directory!</code></td><td><code>sd:pwd</code>, <code>sd:rm</code></td><td>card problem</td></tr>
+    <tr><td><code>Unable to open file!</code></td><td><code>sd:cat</code></td><td>no such file</td></tr>
+    <tr><td><code>No SPI on channel 2</code></td><td><code>sio:mode</code></td><td>COMM has no SPI</td></tr>
+    <tr><td><code>DevID missing.</code>, <code>Size missing.</code></td><td><code>sio:tx</code>, <code>sio:rx</code></td><td>I2C address or size not given</td></tr>
+    <tr><td><code>I2C error[n]</code></td><td><code>sio</code></td><td>see <a href="#sio-i2c">I2C</a></td></tr>
+    <tr><td><code>I2C scan: invalid mode!</code></td><td><code>sio:scan</code></td><td>the channel is not in I2C mode</td></tr>
+    <tr><td><code>Conf save failed!</code></td><td><code>dio:save</code></td><td>the EEPROM write failed</td></tr>
+    <tr><td><code>Failed to write to EEPROM.</code></td><td><code>mem:eew</code></td><td>the EEPROM write failed</td></tr>
+  </table>
+  <p>The <code>eep</code> commands don't use <code>E:</code>; they print a plain message with the LLFS error number, like <code>Unable to delete x</code>.</p>
+</section>
+
+<!-- ============================================================ C LIMITS -->
+<section class="chapter appendix" id="limits">
+  <div class="chapter-head"><div class="num">C</div><h2>Limits</h2><div class="sub">Numbers worth knowing</div></div>
+
+  <table>
+    <thead><tr><th>What</th><th>Limit</th></tr></thead>
+    <tr><td>command line</td><td>127 characters</td></tr>
+    <tr><td>parameters per command</td><td>16</td></tr>
+    <tr><td>history</td><td>8 lines</td></tr>
+    <tr><td>startup line</td><td>127 characters</td></tr>
+    <tr><td><code>dec</code></td><td>4 bytes</td></tr>
+    <tr><td><code>sio:rx</code>, I2C and SPI</td><td>32 bytes per command</td></tr>
+    <tr><td>UART receive buffer</td><td>32 characters</td></tr>
+    <tr><td>SPI clock</td><td>6 MHz</td></tr>
+    <tr><td>I2C speed</td><td>100 kHz, 400 kHz, 1 MHz</td></tr>
+    <tr><td><code>mem:eew</code></td><td>8 bytes per command</td></tr>
+    <tr><td><code>red</code></td><td>63 KB per file, 15-character names</td></tr>
+    <tr><td>POWER long press</td><td>1 second</td></tr>
+  </table>
+
+  <footer>
+    &copy; 2025 Sergey Sanders, Sesa Design Inc. · Licensed under <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+  </footer>
+</section>
+
+</div></main>
+
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function update() {
+    var y = window.scrollY + 120, cur = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+  }
+  addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>
