@@ -564,10 +564,10 @@ Volts: 3.3 V
   <p>Every drawing statement has one more optional number that switches to XOR mode: the pixel colour is inverted with the ink colour instead of being replaced. Drawing the same thing twice in XOR mode puts the screen back the way it was, which is the classic way to move a pointer or a needle without redrawing the background.</p>
   <table>
     <thead><tr><th>Statement</th><th>XOR form</th></tr></thead>
+    <tr><td><code>plot</code></td><td><code>plot(x, y, 1)</code></td></tr>
     <tr><td><code>draw</code></td><td><code>draw(x, y, 1)</code>, <code>draw(x1, y1, x2, y2, 1)</code></td></tr>
     <tr><td><code>rect</code></td><td><code>rect(x, y, w, h, fill, 1)</code></td></tr>
     <tr><td><code>circle</code></td><td><code>circle(x, y, r, fill, 1)</code></td></tr>
-    <tr><td><code>plot</code></td><td><code>plot(x, y, 0)</code> - the other way round: 0 is XOR, 1 is normal</td></tr>
   </table>
 <pre class="file">10 cls: ink(14)
 20 for a = 0 to 3.14 step 0.05
@@ -764,7 +764,7 @@ Done, 70:0</pre>
   </table></div>
 
   <div class="ref"><header><code>graphics</code><span>320 x 240, x right, y down</span></header><table>
-    <tr><td><code>plot x, y [, mode]</code></td><td>point; mode 0 is XOR</td></tr>
+    <tr><td><code>plot x, y [, xor]</code></td><td>point</td></tr>
     <tr><td><code>draw x, y [, xor]</code></td><td>line from the last point</td></tr>
     <tr><td><code>draw x1, y1, x2, y2 [, xor]</code></td><td>line</td></tr>
     <tr><td><code>rect x, y, w, h [, fill [, xor]]</code></td><td>rectangle</td></tr>
