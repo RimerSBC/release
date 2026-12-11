@@ -627,7 +627,7 @@ Volts: 3.3 V
 Hi, Sergey!</pre>
   <ul>
     <li>The name follows the variable rules: <code>area</code> returns a float, <code>hi$</code> a string, <code>big.i</code> an integer.</li>
-    <li>Up to three arguments, or none: <code>def r() = rnd(6) + 1</code>, called as <code>r()</code>.</li>
+    <li>Up to four arguments, or none: <code>def r() = rnd(6) + 1</code>, called as <code>r()</code>.</li>
     <li>The arguments are local to the function. Other names in the expression are the program's variables, read when the function is called.</li>
     <li>The expression is one line; there are no multi-line functions. For more, use <code>gosub</code>.</li>
     <li>A function can't be defined twice - <code>Function redefine</code> - so put <code>def</code> after a <code>clear</code>, or in a part of the program that runs once.</li>
@@ -749,7 +749,7 @@ Done, 70:0</pre>
   <div class="ref"><header><code>data</code><span>variables and arrays</span></header><table>
     <tr><td><code>[let] var = expr</code></td><td>assign; <code>let</code> is optional</td></tr>
     <tr><td><code>dim a[n [,m]] [= list]</code></td><td>array; <code>dim s$[n, len]</code> for strings</td></tr>
-    <tr><td><code>def f(args) = expr</code></td><td>function, up to 3 arguments</td></tr>
+    <tr><td><code>def f(args) = expr</code></td><td>function, up to 4 arguments</td></tr>
   </table></div>
 
   <div class="ref"><header><code>io</code><span>text and keyboard</span></header><table>
@@ -809,7 +809,7 @@ Done, 70:0</pre>
     <tr><td>Unknown variable</td><td>a variable read before it was set, or a function that doesn't exist</td></tr>
     <tr><td>Using reserved name</td><td>a keyword used as a variable name</td></tr>
     <tr><td>Missing "then"</td><td><code>if</code> without <code>then</code></td></tr>
-    <tr><td>Missing parenthese</td><td>brackets don't match; an array used without <code>[ ]</code>; a function without <code>( )</code></td></tr>
+    <tr><td>Missing parenthesis</td><td>brackets don't match; an array used without <code>[ ]</code>; a function without <code>( )</code></td></tr>
     <tr><td>Missing '='</td><td>an assignment or <code>def</code> without <code>=</code></td></tr>
     <tr><td>Missing operand / operator</td><td>an expression with a piece missing: <code>2 +</code>, <code>2 3</code></td></tr>
     <tr><td>Too few / too many arguments</td><td>wrong number of values for a function or statement</td></tr>
@@ -820,13 +820,15 @@ Done, 70:0</pre>
     <tr><td>RETURN without GOSUB</td><td>the program ran into a subroutine; put a <code>stop</code> before it</td></tr>
     <tr><td>Array redefine</td><td><code>dim</code> on an existing name - see <a href="#pr-clear">clear</a></td></tr>
     <tr><td>Array out of range</td><td>an index outside the array, or too many values in a list</td></tr>
-    <tr><td>Wrong array dimentions</td><td>one index for a two-dimensional array or the other way round</td></tr>
+    <tr><td>Wrong array dimensions</td><td>one index for a two-dimensional array or the other way round</td></tr>
     <tr><td>Function redefine</td><td><code>def</code> on an existing name</td></tr>
+    <tr><td>Max arguments exceeded</td><td><code>def</code> with more than four arguments</td></tr>
     <tr><td>Variable out of range</td><td><code>at</code> outside the screen; a negative coordinate</td></tr>
     <tr><td>String too long</td><td>a string over 127 characters</td></tr>
     <tr><td>Out of memory</td><td>arrays and program don't fit; <code>bas:new</code> frees everything</td></tr>
     <tr><td>System call error</td><td>the shell command in <code>sys</code> failed; its message is printed above</td></tr>
-    <tr><td>Illigal "run" command</td><td><code>run</code> used inside a running program</td></tr>
+    <tr><td>Illegal "run" command</td><td><code>run</code> used inside a running program</td></tr>
+    <tr><td>Line has too many tokens</td><td>a line with more than 30 items - split it in two</td></tr>
     <tr><td>Invalid delimiter</td><td>a <code>;</code> where it doesn't belong, outside <code>print</code></td></tr>
     <tr><td>File not found, Cannot open file</td><td><code>load</code> or <code>save</code> with a wrong name or no SD card</td></tr>
     <tr><td>No line number, Duplicate line number</td><td>when loading: a line without a number; a number that's already in memory</td></tr>
@@ -839,12 +841,12 @@ Done, 70:0</pre>
   <table>
     <tr><th>Line numbers</th><td>1 to 65535</td></tr>
     <tr><th>Line length</th><td>240 characters</td></tr>
-    <tr><th>Items in one line</th><td>about 30 - numbers, names, strings and operators. Split longer lines in two</td></tr>
+    <tr><th>Items in one line</th><td>30 - numbers, names and strings; a longer line gives <code>Line has too many tokens</code>. Split it in two</td></tr>
     <tr><th>Values in one expression</th><td>32</td></tr>
     <tr><th>String length</th><td>127 characters</td></tr>
     <tr><th>Array size</th><td>65535 per dimension, two dimensions; memory is the real limit</td></tr>
     <tr><th>Nested <code>gosub</code></th><td>16</td></tr>
-    <tr><th>Function arguments</th><td>3</td></tr>
+    <tr><th>Function arguments</th><td>4</td></tr>
     <tr><th>Integer</th><td>-2147483648 to 2147483647</td></tr>
     <tr><th>Float</th><td>IEEE 754 single precision, about 7 significant digits, printed with up to 3 decimals</td></tr>
     <tr><th>Memory</th><td>program, variables and arrays share the free heap, about 100 KB; <code>new</code> shows how much is left</td></tr>
