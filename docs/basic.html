@@ -16,6 +16,7 @@
       <ol>
         <li><a href="#mt-start">Starting it</a></li>
         <li><a href="#mt-first">A first program</a></li>
+        <li><a href="#mt-punct">Several statements on a line</a></li>
         <li><a href="#mt-iface">The bas interface</a></li>
       </ol>
     </li>
@@ -153,6 +154,31 @@ Line 4
 Line 5
 Done, 40:0</pre>
   <p>When a program ends, BASIC-D tells you where: <code>Done, 40:0</code> means it finished at line 40, statement 0. Errors and stops are reported the same way, so you always know which line to look at.</p>
+
+  <h3 id="mt-punct">Several statements on a line</h3>
+  <p>A colon <code>:</code> separates statements, so one line can do several things. It works in direct mode and in program lines alike:</p>
+<pre class="term"><span class="u">a = 5: b = 7: print a + b</span>
+12.0
+<span class="u">for i = 1 to 3: print int(i): next i</span>
+1
+2
+3</pre>
+  <p>The other punctuation marks have their own jobs and can't take the colon's place:</p>
+  <table>
+    <thead><tr><th>Mark</th><th>Used for</th></tr></thead>
+    <tr><td><code>:</code></td><td>between statements</td></tr>
+    <tr><td><code>,</code></td><td>between parameters: <code>circle(160, 120, 50)</code>, <code>dim a[10, 4]</code></td></tr>
+    <tr><td><code>;</code></td><td>in <code>print</code> only - glues the items together and, at the end, keeps the cursor on the line</td></tr>
+  </table>
+  <p>A semicolon between two statements is an error:</p>
+<pre class="term"><span class="u">a = 1; b = 2</span>
+Invalid delimiter, 0:0</pre>
+  <p>Statements are numbered within a line from 0, and that's the second number in every message. <code>Stopped, 10:1</code> means line 10, the second statement:</p>
+<pre class="term"><span class="u">10 print "one": stop: print "two"</span>
+<span class="u">run</span>
+one
+Stopped, 10:1</pre>
+  <p>Two things to keep in mind. After <code>if ... then</code>, everything to the end of the line belongs to the <code>if</code> - see <a href="#fl-if">chapter 7</a>. And a line holds 30 items (numbers, names and strings) at most, so a very long line ends with <code>Line has too many tokens</code>; split it.</p>
 
   <h3 id="mt-iface">The bas interface</h3>
   <p>The commands of the <code>bas</code> interface work from the shell, without opening the interpreter. That's the quick way to run a program from the SD card:</p>
