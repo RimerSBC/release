@@ -35,7 +35,11 @@
     </li>
     <li><a href="#display">Display</a></li>
     <li><a href="#buttons">Buttons</a></li>
-    <li><a href="#board">Board into the tray</a></li>
+    <li><a href="#board">Board into the tray</a>
+      <ol>
+        <li><a href="#bd-flat">Flat battery</a></li>
+      </ol>
+    </li>
     <li><a href="#cards">Cards</a>
       <ol>
         <li><a href="#cd-holdoff">With metal holdoffs</a></li>
@@ -103,6 +107,7 @@
     <tr><td>Button plate</td><td>1</td></tr>
     <tr><td>Programming port lid</td><td>1</td></tr>
     <tr><td>Card plugs</td><td>2</td></tr>
+    <tr><td>Battery plug, only with a flat battery</td><td>1</td><td></td></tr>
   </table>
   <p><code>rimer_card_plug.3mf</code> is one card plug on its own, for a spare.</p>
 
@@ -245,6 +250,15 @@
     <figcaption><b>Board into the tray.</b> USB-C, the SD card and the analog jack line up with the openings in the back wall.</figcaption>
   </figure>
   <p>Look at the back wall: the SD card slot, the jack and the USB-C connector must line up with their openings. Fit the battery now as the <a href="index.html#battery">user manual</a> describes; the 18650 holder stays reachable through the top later.</p>
+
+  <h3 id="bd-flat">Flat battery instead of the 18650</h3>
+  <p>A board without the 18650 holder can run from a flat 20 x 60 mm LiPo instead:</p>
+  <ol class="steps">
+    <li>Stick the LiPo down to the PCB where the holder would be, with double-sided tape.</li>
+    <li>Plug its lead into the JST PH battery connector. Check the polarity first - see the warning in the <a href="index.html#battery">user manual</a>.</li>
+    <li>When the case is closed, push the battery plug into the battery opening of the top. It closes the hole flush and snaps in the same way as the card plugs.</li>
+  </ol>
+  <div class="callout tip"><div>Use the right-angle JST PH connector (S2B-PH-K-S) on the board. The vertical one touches the rib around the battery opening.</div></div>
 </section>
 
 <!-- ============================================================ 7 CARDS -->
@@ -370,6 +384,7 @@
     <tr><td>M2 x 4 screw, wafer head</td><td>6</td><td>+3 with metal card holdoffs</td></tr>
     <tr><td>M2 holdoff, 2.54 mm, M2 stud</td><td>3</td><td>only with cards</td></tr>
     <tr><td>Rubber feet, 12 x 12 x 3 mm</td><td>4-5</td><td>optional; 12.7 mm square fits too</td></tr>
+    <tr><td>Flat LiPo, 20 x 60 mm, protected</td><td>1</td><td>instead of the 18650, with the printed battery plug</td></tr>
   </table>
   <p>3D models of the fittings (inserts, screws, holdoff) are in <code>rimer_fittings.step</code> next to the case files.</p>
 
