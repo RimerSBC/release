@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rimer SBC - Case Assembly</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="assets/manual.css">
+</head>
+<body>
+
+<nav class="toc" aria-label="Contents">
+  <a class="brand" href="#top"><img src="img/logo.png" alt=""><div><b>Rimer SBC</b><span>Case assembly · case v0.3</span></div></a>
+  <ol>
+    <li><a href="#before">Before you start</a>
+      <ol>
+        <li><a href="#bf-parts">Printed parts</a></li>
+        <li><a href="#bf-fit">Fittings</a></li>
+        <li><a href="#bf-tools">Tools</a></li>
+      </ol>
+    </li>
+    <li><a href="#print">Printing</a>
+      <ol>
+        <li><a href="#pr-files">The files</a></li>
+        <li><a href="#pr-clean">Cleaning up</a></li>
+      </ol>
+    </li>
+    <li><a href="#inserts">Inserts</a>
+      <ol>
+        <li><a href="#in-how">Setting an insert</a></li>
+        <li><a href="#in-top">Top</a></li>
+        <li><a href="#in-tray">Tray</a></li>
+        <li><a href="#in-brace">LCD braces</a></li>
+      </ol>
+    </li>
+    <li><a href="#display">Display</a></li>
+    <li><a href="#buttons">Buttons</a></li>
+    <li><a href="#board">Board into the tray</a></li>
+    <li><a href="#cards">Cards</a>
+      <ol>
+        <li><a href="#cd-holdoff">With metal holdoffs</a></li>
+        <li><a href="#cd-spacer">With printed spacers</a></li>
+      </ol>
+    </li>
+    <li><a href="#close">Closing the case</a></li>
+    <li><a href="#back">Plugs, lid and feet</a></li>
+    <li><a href="#done">The finished case</a></li>
+    <li><a href="#apart">Taking it apart</a></li>
+    <li class="appx"><a href="#parts">A · Parts list</a></li>
+  </ol>
+</nav>
+
+<main id="top"><div class="page">
+
+<header class="cover">
+  <span class="kicker">Case assembly</span>
+  <h1>Rimer SBC</h1>
+  <p>How to print the case, set the inserts and put the board in it. A soldering iron, a small screwdriver and an evening.</p>
+  <div class="meta">Case v0.3 · PETG · 18 inserts, 15 screws</div>
+  <div class="links">
+    <div><span>Manuals</span>
+      <a href="index.html">User manual</a>
+      <a href="hardware.html">Hardware manual</a>
+      <a href="fw_update.html">Firmware update</a>
+      <a href="zx.html">ZX Spectrum emulator</a>
+      <a href="basic.html">BASIC-D</a>
+      <a href="shell.html">Shell and interfaces</a></div>
+    <div><span>Drawings (PDF)</span>
+      <a href="files/rimer_schematics.pdf">Schematics</a>
+      <a href="files/rimer_mech_layout.pdf">Mechanical layout</a></div>
+    <div><span>Online</span>
+      <a href="https://github.com/RimerSBC/release/tree/main/images">Firmware images</a>
+      <a href="https://github.com/RimerSBC/release/tree/main/mech">Case print files</a>
+      <a href="https://github.com/orgs/RimerSBC/repositories">Source code</a>
+      <a href="https://github.com/RimerSBC/release">Release files</a>
+      <a href="https://hackaday.io/project/202450-rimer-sbc">Hackaday</a></div>
+  </div>
+</header>
+
+<figure class="wide">
+  <img src="img/case/case_cover.png" alt="Rimer in its case: the keyboard, the display window, the battery holder through the top">
+  <figcaption><b>Rimer in the case.</b> The keycaps come through the top, the display sits under a window, and the 18650 holder stays reachable from above.</figcaption>
+</figure>
+
+<!-- ============================================================ 1 BEFORE -->
+<section class="chapter" id="before">
+  <div class="chapter-head"><div class="num">1</div><h2>Before you start</h2><div class="sub">What you need</div></div>
+
+  <p class="opening">The case is two shells and a handful of small parts. The board is held between the shells by nine screws that come from underneath, through the tray and the board, into brass inserts in the top. Nothing is glued, so everything comes apart again.</p>
+
+  <figure class="wide">
+    <img src="img/case/case_explode.png" alt="Exploded view: top, board, tray and the nine screws below">
+    <figcaption><b>The whole thing.</b> Top, board, tray, and nine M2 x 8 screws from below. The dashed lines are the screw axes.</figcaption>
+  </figure>
+
+  <h3 id="bf-parts">Printed parts</h3>
+  <table>
+    <thead><tr><th>Part</th><th>Qty</th><th>Printed in</th></tr></thead>
+    <tr><td>Top</td><td>1</td><td><code>rimer_case_top.3mf</code></td></tr>
+    <tr><td>Tray (bottom shell)</td><td>1</td><td><code>rimer_case_tray.3mf</code></td></tr>
+    <tr><td>LCD braces, left and right</td><td>2</td><td rowspan="5"><code>rimer_all_small_parts.3mf</code></td></tr>
+    <tr><td>Power and reset buttons</td><td>2</td></tr>
+    <tr><td>Button plate</td><td>1</td></tr>
+    <tr><td>Programming port lid</td><td>1</td></tr>
+    <tr><td>Card plugs</td><td>2</td></tr>
+  </table>
+  <p><code>rimer_card_plug.3mf</code> is one card plug on its own, for a spare.</p>
+
+  <h3 id="bf-fit">Fittings</h3>
+  <figure>
+    <img src="img/case/case_fittings.png" alt="M2 x 8 screw, M2 insert 3 x 3 mm, M2 holdoff">
+    <figcaption><b>The fittings.</b> Drawn to the same scale. The insert is the small one.</figcaption>
+  </figure>
+  <table>
+    <thead><tr><th>Fitting</th><th>Qty</th><th>Where</th></tr></thead>
+    <tr><td>M2 insert, 3 mm OD, 3 mm long</td><td>18</td><td>11 in the top, 3 in the tray, 4 in the LCD braces</td></tr>
+    <tr><td>M2 x 8 screw, Phillips, wafer head</td><td>9</td><td>tray to top, through the board</td></tr>
+    <tr><td>M2 x 4 screw, Phillips, wafer head</td><td>6</td><td>4 for the LCD braces, 2 for the button plate</td></tr>
+    <tr><td>Square rubber feet, 12 x 12 x 3 mm (12.7 mm works too)</td><td>4 or 5</td><td>optional, in the recesses under the tray</td></tr>
+    <tr><td colspan="3"><i>Only with cards:</i></td></tr>
+    <tr><td>M2 holdoff, 2.54 mm hex, M2 stud</td><td>3</td><td>card posts; or the printed spacers, <a href="#cd-spacer">chapter 7</a></td></tr>
+    <tr><td>M2 x 4 screw</td><td>3</td><td>cards to the holdoffs</td></tr>
+    <tr><td>M2 x 8 screw</td><td>3</td><td>instead of the M2 x 4, with printed spacers</td></tr>
+  </table>
+  <p>Wafer head means a flat head about 4 mm across and 0.8 mm high. The holes in the tray have a 0.8 mm counterbore, so these heads end flush; a pan head would stick out.</p>
+
+  <h3 id="bf-tools">Tools</h3>
+  <ul>
+    <li>a soldering iron for the inserts. A dedicated insert tip is best, a fine conical tip works;</li>
+    <li>a Phillips PH0 screwdriver;</li>
+    <li>flush cutters and a sharp knife to free the small parts and clean the edges;</li>
+    <li>tweezers.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 2 PRINT -->
+<section class="chapter" id="print">
+  <div class="chapter-head"><div class="num">2</div><h2>Printing</h2><div class="sub">Three print jobs</div></div>
+
+  <p class="opening">The files are in the <a href="https://github.com/RimerSBC/release/tree/main/mech">mech</a> folder of the release repository. They are Bambu Studio projects with my settings in them: PETG, 0.4 mm nozzle, printed on a Bambu Lab X2D. Other printers and slicers open them too; check the settings against your machine.</p>
+
+  <h3 id="pr-files">The files</h3>
+  <table>
+    <thead><tr><th>File</th><th>Notes</th></tr></thead>
+    <tr><td><code>rimer_case_top.3mf</code></td><td>Prints upside down, on its top face. Three filaments: the body, the "Rimer SBC" inlay and translucent filament for the two LED windows. With one filament the text is just a recess and the LED holes are open.</td></tr>
+    <tr><td><code>rimer_case_tray.3mf</code></td><td>Prints floor down. One filament.</td></tr>
+    <tr><td><code>rimer_all_small_parts.3mf</code></td><td>Everything small on one plate, held together by a thin 0.2 mm skin. 0.12 mm layers.</td></tr>
+    <tr><td><code>rimer_card_plug.3mf</code></td><td>A spare card plug.</td></tr>
+  </table>
+  <p>Shrinkage compensation is set in the files: 99.65% for the black PETG of the shells, 99.68% for the white of the small parts. Your filament may shrink differently. The tray floor has two measuring marks for checking it: <b>101.00</b> between the outer faces of the long front and back ribs, <b>145.50</b> between the end ribs in the fourth gap from the front. Measure them with a caliper; if they are off, adjust the shrinkage and print again.</p>
+
+  <h3 id="pr-clean">Cleaning up</h3>
+  <figure>
+    <img src="img/case/case_print_small.png" alt="The small parts plate: card plugs, buttons, programming port lid, button plate, LCD braces">
+    <figcaption><b>The small parts plate.</b> The parts hang in the skin by thin spokes.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Cut the spokes that hold each small part to the skin with flush cutters, close to the part. Clean what's left with a knife.</li>
+    <li>Each LCD brace has a little support block under the corner lip. Snap it off.</li>
+    <li>The top has a block filling the programming port recess - it holds up the ledge while printing. Push it out through the port opening from inside.</li>
+    <li>Check the button sleeves and the card openings for strings and blobs.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 3 INSERTS -->
+<section class="chapter" id="inserts">
+  <div class="chapter-head"><div class="num">3</div><h2>Inserts</h2><div class="sub">Eighteen of them, all the same</div></div>
+
+  <p class="opening">Every screw in the case goes into a brass insert, not into plastic. The inserts are melted in with the soldering iron, and after that a screw can go in and out as many times as you like.</p>
+
+  <h3 id="in-how">Setting an insert</h3>
+  <p>All the holes have the same shape: a 3.0 mm nest, 1 mm deep, at the entry and a 2.6 mm bore below it. The narrow end of the insert goes in first.</p>
+  <ol class="steps">
+    <li>Heat the iron to about 230 °C for PETG.</li>
+    <li>Stand the insert in the hole, narrow end down. Tweezers help.</li>
+    <li>Put the tip into the insert and let it sink in under its own weight with light pressure. Keep the iron straight.</li>
+    <li>Stop when the top of the insert is flush with the face around the hole. Take the iron out without pulling the insert back up.</li>
+    <li>Let it cool for a few seconds before the next one.</li>
+  </ol>
+  <div class="callout warn"><div>Don't push hard. If the insert goes in crooked, the screw will too, and the shells won't meet. Pull a crooked insert out while it's still hot and set it again.</div></div>
+
+  <h3 id="in-top">Top: 11 inserts</h3>
+  <p>Turn the top over. Nine inserts go into the posts for the case screws - the four corners, the middle of each long side, and three across the middle. Two more go into the small posts beside the buttons, for the button plate.</p>
+  <figure class="wide">
+    <img src="img/case/case_ins_top.png" alt="The top upside down with eleven inserts above their posts">
+    <figcaption><b>The top, upside down.</b> Nine posts for the case screws and two for the button plate.</figcaption>
+  </figure>
+
+  <h3 id="in-tray">Tray: 3 inserts</h3>
+  <p>Along the back edge of the tray, behind the two card slots, are three bosses. Their inserts go in from the top, the side the board sits on. Set them even if you have no cards yet: it's much easier now than later.</p>
+  <figure>
+    <img src="img/case/case_ins_tray.png" alt="Back of the tray with three inserts above the bosses behind the card slots">
+    <figcaption><b>The tray inserts.</b> These hold the card posts.</figcaption>
+  </figure>
+
+  <h3 id="in-brace">LCD braces: 4 inserts</h3>
+  <p>Each brace has two holes. The inserts go in from the side that sits on the PCB - the flat bottom of the brace.</p>
+  <figure>
+    <img src="img/case/case_ins_brace.png" alt="The two LCD braces upside down with an insert above each hole">
+    <figcaption><b>The braces, PCB side up.</b> Left brace on the left, right brace on the right.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 4 DISPLAY -->
+<section class="chapter" id="display">
+  <div class="chapter-head"><div class="num">4</div><h2>Display</h2><div class="sub">Braces instead of the kit brackets</div></div>
+
+  <p class="opening">In the case, the two printed braces replace the metal brackets from the kit. They hold the display in place sideways; the top holds it down. If the display is already on its brackets, take it off first: undo the four bracket screws and open the connector tab.</p>
+  <figure class="wide">
+    <img src="img/case/case_lcd.png" alt="Board with the two braces and the display above it, screw holes marked">
+    <figcaption><b>Braces and display.</b> The braces sit on the four holes under the display; the screws come from underneath.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Put the left brace on the two left display holes and the right brace on the two right ones. The arm of each brace goes toward the front of the board, toward the keyboard.</li>
+    <li>Turn the board over, holding the braces, and fix each brace with two M2 x 4 screws from below. Don't overtighten: the insert is in plastic.</li>
+    <li>Turn the board back. Open the locking tab of the display connector, slide the cable fully in and close the tab - the same as in the <a href="index.html#lcd">user manual</a>.</li>
+    <li>Fold the cable under and lay the display into the braces, glass up. It rests on the seats of both braces, and the stops keep it from moving.</li>
+  </ol>
+  <div class="callout tip"><div>Nothing holds the display down until the top is on. Keep the board level from now on.</div></div>
+</section>
+
+<!-- ============================================================ 5 BUTTONS -->
+<section class="chapter" id="buttons">
+  <div class="chapter-head"><div class="num">5</div><h2>Buttons</h2><div class="sub">Power, reset and the button plate</div></div>
+
+  <p class="opening">The power and reset buttons are separate parts that ride in sleeves under the top. The switches on the board push them back up; the button plate keeps them from falling out while the top is off.</p>
+  <figure class="wide">
+    <img src="img/case/case_buttons.png" alt="Inside of the top at the left edge: the two buttons, the button plate and two M2 x 4 screws">
+    <figcaption><b>The left edge of the top, from inside.</b> The rectangular button is power, the round one reset.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Turn the top over. Push the rectangular power button into its sleeve, cap first, until the collar clicks past the bumps. Do the same with the round reset button in the other sleeve.</li>
+    <li>Press each button from outside: it should move freely and come back.</li>
+    <li>Lay the button plate over the two posts and fix it with two M2 x 4 screws.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 6 BOARD -->
+<section class="chapter" id="board">
+  <div class="chapter-head"><div class="num">6</div><h2>Board into the tray</h2><div class="sub">It only fits one way</div></div>
+
+  <p class="opening">Put the keycaps on first if you haven't yet. Then lower the board into the tray, connectors to the back. It sits in a pocket in the tray floor.</p>
+  <figure class="wide">
+    <img src="img/case/case_board_tray.png" alt="The board above the tray">
+    <figcaption><b>Board into the tray.</b> USB-C, the SD card and the analog jack line up with the openings in the back wall.</figcaption>
+  </figure>
+  <p>Look at the back wall: the SD card slot, the jack and the USB-C connector must line up with their openings. Fit the battery now as the <a href="index.html#battery">user manual</a> describes; the 18650 holder stays reachable through the top later.</p>
+</section>
+
+<!-- ============================================================ 7 CARDS -->
+<section class="chapter" id="cards">
+  <div class="chapter-head"><div class="num">7</div><h2>Cards</h2><div class="sub">Only if you use the SPORT cards</div></div>
+
+  <p class="opening">The cards plug into SPORT0 and SPORT1 at the back of the board. Three posts hold them down: one at the left edge of the left card, one between the cards, one at the right edge of the right card. The posts screw through the board into the tray inserts, so they also hold the board in the tray. No cards? Skip this chapter.</p>
+  <figure class="wide">
+    <img src="img/case/case_cards.png" alt="Back right of the board: three holdoffs above their holes, two cards, three screws">
+    <figcaption><b>Cards on holdoffs.</b> The holdoff studs go through the board into the tray; the cards are screwed to the holdoffs.</figcaption>
+  </figure>
+
+  <h3 id="cd-holdoff">With metal holdoffs</h3>
+  <ol class="steps">
+    <li>Screw the three holdoffs through the board holes into the tray inserts, finger tight plus a little.</li>
+    <li>Plug the cards into the SPORT connectors. The holes at their edges land on the collars of the holdoffs.</li>
+    <li>Fix the cards with three M2 x 4 screws. The middle one holds both cards.</li>
+  </ol>
+
+  <h3 id="cd-spacer">With printed spacers</h3>
+  <p>If you have no holdoffs, print spacers instead. They are the same as the holdoff on top - 2.54 mm high with the 0.5 mm collar that locates the card - but round, 5 mm across, with a hole for the M2 x 8 screw.</p>
+  <ol class="steps">
+    <li>Plug the cards in.</li>
+    <li>Slide a spacer under each card hole, collar up into the hole.</li>
+    <li>Fix each post with an M2 x 8 screw from the top: through the card, the spacer and the board into the tray insert.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 8 CLOSE -->
+<section class="chapter" id="close">
+  <div class="chapter-head"><div class="num">8</div><h2>Closing the case</h2><div class="sub">Top on, turn over, nine screws</div></div>
+
+  <figure class="wide">
+    <img src="img/case/case_top_on.png" alt="The top above the board in the tray">
+    <figcaption><b>Top on.</b> The keycaps come up through the openings, the display lies under the window.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li>Lower the top straight down over the board. The keycaps go through the key openings, the battery holder through the opening at the back right.</li>
+    <li>The two shells meet along the seam with no gap. If they don't, something is in the way - lift the top and look. The usual suspects are the display cable and a card that is not fully in.</li>
+    <li>Hold the case together and turn it over.</li>
+    <li>Put in the nine M2 x 8 screws. Start them all a couple of turns, then tighten them crosswise, the corners last.</li>
+  </ol>
+  <figure class="wide">
+    <img src="img/case/case_screws.png" alt="The case upside down with nine screws above the holes in the tray">
+    <figcaption><b>The case screws.</b> Nine M2 x 8 through the tray and the board into the top.</figcaption>
+  </figure>
+  <div class="callout warn"><div>Stop when the head is flush with the tray. Past that, you are pulling the insert out of the top.</div></div>
+  <p>Turn the case back and try both buttons and a few keys. The power button stands 0.7 mm above the surface; reset is flush with it.</p>
+</section>
+
+<!-- ============================================================ 9 BACK -->
+<section class="chapter" id="back">
+  <div class="chapter-head"><div class="num">9</div><h2>Plugs, lid and feet</h2><div class="sub">The last parts</div></div>
+
+  <figure class="wide">
+    <img src="img/case/case_back.png" alt="The case from the back: the two card plugs in front of the card openings, the programming port lid at the left">
+    <figcaption><b>From the back.</b> The card plugs close the card openings; the lid covers the programming port.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Card plugs.</b> Push a plug into each card opening from outside until it snaps in. A card with a connector at its back edge needs its opening free - leave that plug out.</li>
+    <li><b>Programming port lid.</b> It covers the SWD header at the left edge. Press it into its recess; it holds by friction. To open it, push it out sideways from the left edge of the case.</li>
+  </ul>
+
+  <h3 id="bk-feet">Feet</h3>
+  <p>The tray has five square recesses underneath, 14 x 14 mm and 0.3 mm deep: one near each corner and one in the middle. They take self-adhesive rubber feet, 12 x 12 x 3 mm or 12.7 x 12.7 x 3 mm. Four in the corners are enough; the middle one is up to you.</p>
+  <figure class="wide">
+    <img src="img/case/case_feet.png" alt="The case upside down with five square feet above their recesses">
+    <figcaption><b>Feet.</b> Clean the recesses with a drop of alcohol, peel the backing and press each foot in.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 10 DONE -->
+<section class="chapter" id="done">
+  <div class="chapter-head"><div class="num">10</div><h2>The finished case</h2><div class="sub">Everything in place</div></div>
+
+  <figure class="wide">
+    <img src="img/case/case_final.png" alt="The assembled Rimer case from the front">
+    <figcaption><b>From the front.</b> Buttons and the programming port lid on the left, display, keyboard, the 18650 holder at the back right.</figcaption>
+  </figure>
+  <figure class="wide">
+    <img src="img/case/case_final_bottom.png" alt="The assembled case upside down: nine screws, five feet, the connectors at the back">
+    <figcaption><b>From underneath.</b> Nine screws flush with the tray, five feet, and the back wall with the SD slot, the jack, USB-C and the card plugs.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 10 APART -->
+<section class="chapter" id="apart">
+  <div class="chapter-head"><div class="num">11</div><h2>Taking it apart</h2><div class="sub">The same, backwards</div></div>
+
+  <ol class="steps">
+    <li>Turn the case over and take out the nine screws. The feet can stay.</li>
+    <li>Hold the shells together, turn the case back and lift the top straight up. The display stays in its braces on the board.</li>
+    <li>With cards: unscrew the cards, then the holdoffs, before you lift the board out of the tray.</li>
+  </ol>
+  <p>The buttons stay in the top, held by the button plate.</p>
+</section>
+
+<!-- ============================================================ A PARTS -->
+<section class="chapter appendix" id="parts">
+  <div class="chapter-head"><div class="num">A</div><h2>Parts list</h2><div class="sub">For the shopping list</div></div>
+
+  <table>
+    <thead><tr><th>Item</th><th>Qty</th><th>Notes</th></tr></thead>
+    <tr><td>Printed top</td><td>1</td><td>PETG, up to three colours</td></tr>
+    <tr><td>Printed tray</td><td>1</td><td>PETG</td></tr>
+    <tr><td>Printed small parts</td><td>1 plate</td><td>2 braces, 2 buttons, button plate, lid, 2 card plugs</td></tr>
+    <tr><td>M2 insert, 3 x 3 mm</td><td>18</td><td>knurled brass, for heat setting</td></tr>
+    <tr><td>M2 x 8 screw, wafer head</td><td>9</td><td>+3 with printed card spacers</td></tr>
+    <tr><td>M2 x 4 screw, wafer head</td><td>6</td><td>+3 with metal card holdoffs</td></tr>
+    <tr><td>M2 holdoff, 2.54 mm, M2 stud</td><td>3</td><td>only with cards</td></tr>
+    <tr><td>Rubber feet, 12 x 12 x 3 mm</td><td>4-5</td><td>optional; 12.7 mm square fits too</td></tr>
+  </table>
+  <p>3D models of the fittings (inserts, screws, holdoff) are in <code>rimer_fittings.step</code> next to the case files.</p>
+
+  <footer>
+    &copy; 2025 Sergey Sanders, Sesa Design Inc. · Licensed under <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+  </footer>
+</section>
+
+</div></main>
+
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('nav.toc a[href^="#"]'));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function update() {
+    var y = window.scrollY + 120, cur = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top + window.scrollY <= y) cur = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+  }
+  addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>
