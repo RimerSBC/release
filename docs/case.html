@@ -108,6 +108,7 @@
     <tr><td>Programming port lid</td><td>1</td></tr>
     <tr><td>Card plugs</td><td>2</td></tr>
     <tr><td>Battery plug, only with a flat battery</td><td>1</td><td></td></tr>
+    <tr><td>Card spacers, optional, instead of the metal holdoffs</td><td>3</td><td><code>rimer_card_spacers.3mf</code></td></tr>
   </table>
   <p><code>rimer_card_plug.3mf</code> is one card plug on its own, for a spare.</p>
 
@@ -152,6 +153,7 @@
     <tr><td><code>rimer_case_tray.3mf</code></td><td>Prints floor down. One filament.</td></tr>
     <tr><td><code>rimer_all_small_parts.3mf</code></td><td>Everything small on one plate, held together by a thin 0.2 mm skin. 0.12 mm layers.</td></tr>
     <tr><td><code>rimer_card_plug.3mf</code></td><td>A spare card plug.</td></tr>
+    <tr><td><code>rimer_card_spacers.3mf</code></td><td>Three card spacers on one thin skin, rim up. Optional, only if you use them instead of the metal holdoffs. 0.12 mm layers.</td></tr>
   </table>
   <p>Shrinkage compensation is set in the files: 99.65% for the black PETG of the shells, 99.68% for the white of the small parts. Your filament may shrink differently. The tray floor has two measuring marks for checking it: <b>101.00</b> between the outer faces of the long front and back ribs, <b>145.50</b> between the end ribs in the fourth gap from the front. Measure them with a caliper; if they are off, adjust the shrinkage and print again.</p>
 
@@ -280,7 +282,7 @@
   </ol>
 
   <h3 id="cd-spacer">With printed spacers (optional)</h3>
-  <p>The printed spacers are an option, not an extra part: use them <b>instead of</b> the metal holdoffs, never together with them. They are handy when you have no holdoffs at hand. They are the same as the holdoff on top - 2.54 mm high with the 0.5 mm collar that locates the card - but round, 5 mm across, with a hole for the M2 x 8 screw.</p>
+  <p>The printed spacers are an option, not an extra part: use them <b>instead of</b> the metal holdoffs, never together with them. They are handy when you have no holdoffs at hand. They are the same as the holdoff on top - 2.54 mm high with the 0.5 mm collar that locates the card - but round, 5 mm across, with a 2.4 mm hole for the M2 x 8 screw. The rim on top is 3.8 mm across and goes into the card hole. Print them from <code>rimer_card_spacers.3mf</code> and cut them off the skin like the other small parts.</p>
   <figure class="wide">
     <img src="img/case/case_cards_spacer.png" alt="Back right of the board: three printed spacers above their holes, two cards, three M2 x 8 screws">
     <figcaption><b>Cards on printed spacers.</b> The spacers sit on the board under the card holes; the M2 x 8 screws go through the card, the spacer and the board into the tray inserts.</figcaption>
