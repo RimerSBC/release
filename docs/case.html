@@ -25,6 +25,12 @@
         <li><a href="#pr-clean">Cleaning up</a></li>
       </ol>
     </li>
+    <li><a href="#plugs">Removing the plugs</a>
+      <ol>
+        <li><a href="#pl-prog">Programming port plug</a></li>
+        <li><a href="#pl-brace">LCD braces</a></li>
+      </ol>
+    </li>
     <li><a href="#inserts">Inserts</a>
       <ol>
         <li><a href="#in-how">Setting an insert</a></li>
@@ -124,7 +130,7 @@
     <tr><td>M2 x 4 screw, Phillips, wafer head</td><td>6</td><td>4 for the LCD braces, 2 for the button plate</td></tr>
     <tr><td>Square rubber feet, 12 x 12 x 3 mm (12.7 mm works too)</td><td>5</td><td>optional, one in each recess under the tray</td></tr>
     <tr><td colspan="3"><i>Only with cards:</i></td></tr>
-    <tr><td>M2 holdoff, 2.54 mm hex, M2 stud</td><td>3</td><td>card posts; or the printed spacers, <a href="#cd-spacer">chapter 7</a></td></tr>
+    <tr><td>M2 holdoff, 2.54 mm hex, M2 stud</td><td>3</td><td>card posts; or the printed spacers, <a href="#cd-spacer">chapter 8</a></td></tr>
     <tr><td>M2 x 4 screw</td><td>3</td><td>cards to the holdoffs</td></tr>
     <tr><td>Printed spacer, 5 mm round, 2.54 mm + collar</td><td>3</td><td>optional, instead of the metal holdoffs</td></tr>
     <tr><td>M2 x 8 screw</td><td>3</td><td>only with the printed spacers, instead of the 3 x M2 x 4</td></tr>
@@ -135,7 +141,8 @@
   <ul>
     <li>a soldering iron for the inserts. A dedicated insert tip is best, a fine conical tip works;</li>
     <li>a Phillips PH0 screwdriver;</li>
-    <li>flush cutters and a sharp knife to free the small parts and clean the edges;</li>
+    <li>flush cutters and a sharp knife to free the small parts and clean the edges. A scalpel is the best knife for the brace bridges;</li>
+    <li>a small flat screwdriver for the plug in the programming port;</li>
     <li>tweezers.</li>
   </ul>
 </section>
@@ -149,7 +156,7 @@
   <h3 id="pr-files">The files</h3>
   <table>
     <thead><tr><th>File</th><th>Notes</th></tr></thead>
-    <tr><td><code>rimer_case_top.3mf</code></td><td>Prints upside down, on its top face. Three filaments: the body, the "Rimer SBC" inlay (the colour of the small parts, <a href="#done">chapter 10</a>) and translucent filament for the two LED windows. With one filament the text is just a recess and the LED holes are open.</td></tr>
+    <tr><td><code>rimer_case_top.3mf</code></td><td>Prints upside down, on its top face. Three filaments: the body, the "Rimer SBC" inlay (the colour of the small parts, <a href="#done">chapter 11</a>) and translucent filament for the two LED windows. With one filament the text is just a recess and the LED holes are open.</td></tr>
     <tr><td><code>rimer_case_tray.3mf</code></td><td>Prints floor down. One filament.</td></tr>
     <tr><td><code>rimer_all_small_parts.3mf</code></td><td>Everything small on one plate, held together by a thin 0.2 mm skin. 0.12 mm layers.</td></tr>
     <tr><td><code>rimer_card_plug.3mf</code></td><td>A spare card plug.</td></tr>
@@ -164,15 +171,35 @@
   </figure>
   <ol class="steps">
     <li>Cut the spokes that hold each small part to the skin with flush cutters, close to the part. Clean what's left with a knife.</li>
-    <li>Each LCD brace has a little support block under the corner lip. Snap it off.</li>
-    <li>The top has a block filling the programming port recess - it holds up the ledge while printing. Push it out through the port opening from inside.</li>
     <li>Check the button sleeves and the card openings for strings and blobs.</li>
+    <li>Take out the print supports in the top and the LCD braces, <a href="#plugs">chapter 3</a>.</li>
   </ol>
 </section>
 
-<!-- ============================================================ 3 INSERTS -->
+<!-- ============================================================ 3 PLUGS -->
+<section class="chapter" id="plugs">
+  <div class="chapter-head"><div class="num">3</div><h2>Removing the plugs</h2><div class="sub">Two print supports to take out</div></div>
+
+  <p class="opening">Two printed parts carry supports that have to go before assembly: the plug in the programming port of the top, and a small block in the corner of each LCD brace.</p>
+
+  <h3 id="pl-prog">Programming port plug</h3>
+  <p>The top prints upside down, and a plug fills the programming port recess to hold up the ledge. Hold the top face up, put a flat screwdriver into the port opening from inside and push the plug out.</p>
+  <figure>
+    <img src="img/case/case_plug_prog.png" alt="Cut through the programming port of the top: a flat screwdriver pushes the plug out from inside">
+    <figcaption><b>The programming port, cut open.</b> The screwdriver goes in from inside and pushes the plug up and out.</figcaption>
+  </figure>
+
+  <h3 id="pl-brace">LCD braces</h3>
+  <p>Each brace has a small support block in the corner, held by a thin bridge at its bottom edge. Cut the bridge with a scalpel; a utility knife will do too. Do the same on both braces.</p>
+  <figure>
+    <img src="img/case/case_plug_brace.png" alt="Corner of an LCD brace with the support block; a scalpel cuts the bridge at its bottom edge">
+    <figcaption><b>The brace corner.</b> The blade goes on the bridge at the bottom edge of the block.</figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ 4 INSERTS -->
 <section class="chapter" id="inserts">
-  <div class="chapter-head"><div class="num">3</div><h2>Inserts</h2><div class="sub">Eighteen of them, all the same</div></div>
+  <div class="chapter-head"><div class="num">4</div><h2>Inserts</h2><div class="sub">Eighteen of them, all the same</div></div>
 
   <p class="opening">Every screw in the case goes into a brass insert, not into plastic. The inserts are melted in with the soldering iron, and after that a screw can go in and out as many times as you like.</p>
 
@@ -209,9 +236,9 @@
   </figure>
 </section>
 
-<!-- ============================================================ 4 DISPLAY -->
+<!-- ============================================================ 5 DISPLAY -->
 <section class="chapter" id="display">
-  <div class="chapter-head"><div class="num">4</div><h2>Display</h2><div class="sub">Braces instead of the kit brackets</div></div>
+  <div class="chapter-head"><div class="num">5</div><h2>Display</h2><div class="sub">Braces instead of the kit brackets</div></div>
 
   <p class="opening">In the case, the two printed braces replace the metal brackets from the kit. They hold the display in place sideways; the top holds it down. If the display is already on its brackets, take it off first: undo the four bracket screws and open the connector tab.</p>
   <figure class="wide">
@@ -227,9 +254,9 @@
   <div class="callout tip"><div>Nothing holds the display down until the top is on. Keep the board level from now on.</div></div>
 </section>
 
-<!-- ============================================================ 5 BUTTONS -->
+<!-- ============================================================ 6 BUTTONS -->
 <section class="chapter" id="buttons">
-  <div class="chapter-head"><div class="num">5</div><h2>Buttons</h2><div class="sub">Power, reset and the button plate</div></div>
+  <div class="chapter-head"><div class="num">6</div><h2>Buttons</h2><div class="sub">Power, reset and the button plate</div></div>
 
   <p class="opening">The power and reset buttons are separate parts that ride in sleeves under the top. The switches on the board push them back up; the button plate keeps them from falling out while the top is off.</p>
   <figure class="wide">
@@ -243,9 +270,9 @@
   </ol>
 </section>
 
-<!-- ============================================================ 6 BOARD -->
+<!-- ============================================================ 7 BOARD -->
 <section class="chapter" id="board">
-  <div class="chapter-head"><div class="num">6</div><h2>Board into the tray</h2><div class="sub">It only fits one way</div></div>
+  <div class="chapter-head"><div class="num">7</div><h2>Board into the tray</h2><div class="sub">It only fits one way</div></div>
 
   <p class="opening">Put the keycaps on first if you haven't yet. Then lower the board into the tray, connectors to the back. It sits in a pocket in the tray floor.</p>
   <figure class="wide">
@@ -264,9 +291,9 @@
   <div class="callout tip"><div>Use the right-angle JST PH connector (S2B-PH-K-S) on the board. The vertical one touches the rib around the battery opening.</div></div>
 </section>
 
-<!-- ============================================================ 7 CARDS -->
+<!-- ============================================================ 8 CARDS -->
 <section class="chapter" id="cards">
-  <div class="chapter-head"><div class="num">7</div><h2>Cards</h2><div class="sub">Only if you use the SPORT cards</div></div>
+  <div class="chapter-head"><div class="num">8</div><h2>Cards</h2><div class="sub">Only if you use the SPORT cards</div></div>
 
   <p class="opening">The cards plug into SPORT0 and SPORT1 at the back of the board. Three posts hold them down: one at the left edge of the left card, one between the cards, one at the right edge of the right card. The posts screw through the board into the tray inserts, so they also hold the board in the tray. No cards? Skip this chapter.</p>
   <figure class="wide">
@@ -294,9 +321,9 @@
   </ol>
 </section>
 
-<!-- ============================================================ 8 CLOSE -->
+<!-- ============================================================ 9 CLOSE -->
 <section class="chapter" id="close">
-  <div class="chapter-head"><div class="num">8</div><h2>Closing the case</h2><div class="sub">Top on, turn over, nine screws</div></div>
+  <div class="chapter-head"><div class="num">9</div><h2>Closing the case</h2><div class="sub">Top on, turn over, nine screws</div></div>
 
   <figure class="wide">
     <img src="img/case/case_top_on.png" alt="The top above the board in the tray">
@@ -316,9 +343,9 @@
   <p>Turn the case back and try both buttons and a few keys. The power button stands 0.7 mm above the surface; reset is flush with it.</p>
 </section>
 
-<!-- ============================================================ 9 BACK -->
+<!-- ============================================================ 10 BACK -->
 <section class="chapter" id="back">
-  <div class="chapter-head"><div class="num">9</div><h2>Plugs, lid and feet</h2><div class="sub">The last parts</div></div>
+  <div class="chapter-head"><div class="num">10</div><h2>Plugs, lid and feet</h2><div class="sub">The last parts</div></div>
 
   <figure class="wide">
     <img src="img/case/case_back.png" alt="The case from the back: the two card plugs in front of the card openings, the programming port lid at the left">
@@ -337,9 +364,9 @@
   </figure>
 </section>
 
-<!-- ============================================================ 10 DONE -->
+<!-- ============================================================ 11 DONE -->
 <section class="chapter" id="done">
-  <div class="chapter-head"><div class="num">10</div><h2>The finished case</h2><div class="sub">Everything in place</div></div>
+  <div class="chapter-head"><div class="num">11</div><h2>The finished case</h2><div class="sub">Everything in place</div></div>
 
   <p class="opening">I print two colour sets, both in Bambu Lab PETG HF: a <b>black</b> body with <b>yellow</b> small parts and "Rimer SBC" text, or a <b>white</b> body with <b>grey</b> small parts and text. The keycaps are black either way.</p>
   <table>
@@ -365,9 +392,9 @@
   </figure>
 </section>
 
-<!-- ============================================================ 10 APART -->
+<!-- ============================================================ 12 APART -->
 <section class="chapter" id="apart">
-  <div class="chapter-head"><div class="num">11</div><h2>Taking it apart</h2><div class="sub">The same, backwards</div></div>
+  <div class="chapter-head"><div class="num">12</div><h2>Taking it apart</h2><div class="sub">The same, backwards</div></div>
 
   <ol class="steps">
     <li>Turn the case over and take out the nine screws. The feet can stay.</li>
