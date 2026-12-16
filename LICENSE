@@ -1,3 +1,12 @@
+NOTE: this license covers the original work in this repository
+(hardware design, firmware, documentation, Basic-D examples). It does
+NOT cover third-party ROM images shipped for convenience, in
+particular sd_sample/zx80/48.rom (the ZX Spectrum 48K ROM), which is
+redistributed under separate permission from its copyright holder -
+see sd_sample/zx80/ROM_License.md.
+
+----
+
 Creative Commons Legal Code
 
 CC0 1.0 Universal
